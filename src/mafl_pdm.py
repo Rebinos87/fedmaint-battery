@@ -4,10 +4,12 @@ Predictive Maintenance Across Heterogeneous Industrial IoT Sites.
 Generated from notebooks/MAFL_PdM_Fixed.ipynb -- see tools/nb2py.py.
 Run from the repository root:
 
-    python src/mafl_pdm.py
+    python src/mafl_pdm.py            # seed 42
+    MAFL_SEED=43 python src/mafl_pdm.py
 
-Outputs go to results/ (metrics + log) and figures/ (plots).
+Writes results/metrics_seed<N>.json and figures/*.png.
 """
+import json
 import os
 import pathlib
 
@@ -47,7 +49,7 @@ except ImportError:
     OPACUS_AVAILABLE = False
     print("Opacus not available - DP uses fixed Gaussian noise.")
 
-SEED = 42
+SEED = int(os.environ.get("MAFL_SEED", "42"))
 np.random.seed(SEED)
 torch.manual_seed(SEED)
 print("Imports done.")
@@ -1039,3 +1041,58 @@ for i in range(len(TRAIN_LOADERS)):
         f"figures/mafl_factory{i}_scatter.png", color=local_colors[i])
 
 print("\nAll figures saved to ./figures/")
+
+
+
+
+# ================================================================
+# MACHINE-READABLE METRICS DUMP  (added by tools/nb2py.py)
+# ================================================================
+def _clean(metrics):
+    return {k: float(v) for k, v in metrics.items()
+            if k not in ("predictions", "targets")}
+
+
+_per_factory = {}
+for _i in range(len(TRAIN_LOADERS)):
+    _pm = mafl_personalised[_i]
+    _pm.eval()
+    _p, _t = [], []
+    with torch.no_grad():
+        for _x, _y in TEST_LOADERS[_i]:
+            _p.extend(_pm(_x).clamp(0, 1).numpy().flatten())
+            _t.extend(_y.numpy().flatten())
+    _p = np.array(_p)
+    _t = np.array(_t)
+    _pb = (_p < GLOBAL_THRESHOLD).astype(int)
+    _tb = (_t < GLOBAL_THRESHOLD).astype(int)
+    _per_factory[_i] = {
+        "source":    FACTORY_SOURCES[_i],
+        "rmse":      float(np.sqrt(mean_squared_error(_t, _p))),
+        "mae":       float(mean_absolute_error(_t, _p)),
+        "f1":        float(f1_score(_tb, _pb, zero_division=0)),
+        "precision": float(precision_score(_tb, _pb, zero_division=0)),
+        "recall":    float(recall_score(_tb, _pb, zero_division=0)),
+        "epsilon":   float(mafl_eps.get(_i, 0.0)),
+        "n_train":   int(len(TRAIN_LOADERS[_i].dataset)),
+        "n_test":    int(len(TEST_LOADERS[_i].dataset)),
+    }
+
+_payload = {
+    "seed": SEED,
+    "threshold": float(GLOBAL_THRESHOLD),
+    "naive_rmse": float(_naive_rmse),
+    "mean_train_rul": float(_mean_pred),
+    "n_train_total": int(sum(len(t.dataset) for t in TRAIN_LOADERS)),
+    "n_test_total": int(sum(len(t.dataset) for t in TEST_LOADERS)),
+    "mafl_mean_epsilon": float(np.mean(list(mafl_eps.values()))),
+    "overall": {m: _clean(o) for m, (o, _pd, _e) in RESULTS.items()},
+    "per_dataset": {m: {ds: _clean(v) for ds, v in _pd.items()}
+                    for m, (_o, _pd, _e) in RESULTS.items()},
+    "mafl_per_factory": _per_factory,
+}
+
+_out = RESULT_DIR / ("metrics_seed%d.json" % SEED)
+with open(_out, "w", encoding="utf8") as _fh:
+    json.dump(_payload, _fh, indent=2)
+print("\nWrote", _out)
