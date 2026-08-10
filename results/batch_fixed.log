@@ -1,0 +1,11 @@
+=== seed 43 -> run_seed43.log
+    exit=0  44.6 min
+=== seed 44 -> run_seed44.log
+    exit=0  19.7 min
+=== seed 45 -> run_seed45.log
+    exit=0  19.7 min
+=== seed 46 -> run_seed46.log
+    exit=0  19.1 min
+=== seed 42 -> run_seed42.log
+    exit=0  18.6 min
+all seeds complete: [43, 44, 45, 46, 42]

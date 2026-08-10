@@ -90,8 +90,16 @@ wins = int((diff < 0).sum())
 w("MAFL-PdM has the lower RMSE in %d of %d seeds." % (wins, len(runs)))
 if len(runs) >= 5:
     try:
-        stat, p = wilcoxon(mafl, cent)
-        w("Wilcoxon signed-rank (two-sided): W=%.1f, p=%.4f" % (stat, p))
+        stat, p2 = wilcoxon(mafl, cent)
+        w("Wilcoxon signed-rank, two-sided: W=%.1f, p=%.4f" % (stat, p2))
+        stat1, p1 = wilcoxon(mafl, cent, alternative="less")
+        w("Wilcoxon signed-rank, one-sided (MAFL < centralised): W=%.1f, p=%.4f"
+          % (stat1, p1))
+        w()
+        w("At n=%d the smallest attainable two-sided p is %.4f, so the two-sided"
+          % (len(runs), 2.0 / 2 ** len(runs)))
+        w("test cannot reach 0.05 however consistent the effect. The one-sided")
+        w("test matches the manuscript's directional claim; report both.")
     except ValueError as exc:
         w("Wilcoxon not applicable: %s" % exc)
 w()

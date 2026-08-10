@@ -25,6 +25,37 @@ FIG_DIR.mkdir(exist_ok=True)
 RESULT_DIR.mkdir(exist_ok=True)
 os.chdir(REPO_ROOT)
 
+# MAFL_CLAMP_IN_LOSS=1 (default) reproduces the behaviour of the submitted
+# manuscript: predictions are clamped to [0,1] inside the training loss.
+# torch.clamp has EXACTLY ZERO gradient outside its range, so once a model's
+# raw output leaves [0,1] for every sample the gradient vanishes and training
+# is permanently dead -- the model then predicts a constant and cannot recover.
+# MAFL_CLAMP_IN_LOSS=0 leaves the raw linear output in the loss and clamps only
+# at evaluation, which is what the manuscript's Table 1 actually describes
+# ("None (raw linear, clamped in evaluation)").
+CLAMP_IN_LOSS = os.environ.get("MAFL_CLAMP_IN_LOSS", "1") == "1"
+
+
+def _clamp_for_loss(pred):
+    return pred.clamp(0.0, 1.0) if CLAMP_IN_LOSS else pred
+
+
+# Ablation switches. Each disables exactly one mechanism; all default to off,
+# so an unset environment reproduces the full MAFL-PdM configuration.
+#   MAFL_ABLATE_PERS    -- skip post-federation personalisation entirely
+#   MAFL_ABLATE_CLUSTER -- aggregate all client updates uniformly (no K-means,
+#                          no 80/20 primary/minority weighting)
+#   MAFL_ABLATE_LOSSW   -- disable failure-sensitive loss weighting (all
+#                          per-sample weights fixed at 1.0)
+ABLATE_PERS = os.environ.get("MAFL_ABLATE_PERS", "0") == "1"
+ABLATE_CLUSTER = os.environ.get("MAFL_ABLATE_CLUSTER", "0") == "1"
+ABLATE_LOSSW = os.environ.get("MAFL_ABLATE_LOSSW", "0") == "1"
+POS_WEIGHT = 1.0 if ABLATE_LOSSW else 1.5
+PERS_EPOCHS = 0 if ABLATE_PERS else 8
+ABLATION_TAG = "".join(t for t, on in [
+    ("_noPers", ABLATE_PERS), ("_noClust", ABLATE_CLUSTER),
+    ("_noLossW", ABLATE_LOSSW)] if on) or "_full"
+
 
 
 import torch
@@ -229,8 +260,8 @@ class FactoryAgent:
             self.accountant = None
         self.reference_window = []; self.drift_flag = False; self.drift_counter = 0
 
-    def _weighted_loss(self, pred, target, failure_thr=0.3, pos_weight=1.5):
-        pred = pred.clamp(0.0, 1.0)  # keep predictions in [0,1] during training
+    def _weighted_loss(self, pred, target, failure_thr=0.3, pos_weight=POS_WEIGHT):
+        pred = _clamp_for_loss(pred)
         base = self.huber(pred, target)
         w    = torch.where(target < failure_thr,
                            torch.full_like(target, pos_weight), torch.ones_like(target))
@@ -411,7 +442,10 @@ class FederatedOrchestrator:
         agg_primary    = self.aggregator.aggregate(primary_upds)
         if minority_upds:
             agg_minority = self.aggregator.aggregate(minority_upds)
-            agg = {k: 0.8 * agg_primary[k] + 0.2 * agg_minority[k] for k in agg_primary}
+            agg = (self.aggregator.aggregate(list(updates.values()))
+                   if ABLATE_CLUSTER else
+                   {k: 0.8 * agg_primary[k] + 0.2 * agg_minority[k]
+                    for k in agg_primary})
         else:
             agg = agg_primary
         sd  = self.global_model.state_dict()
@@ -534,7 +568,7 @@ def run_mafl_pdm(train_loaders, test_loaders, factory_sources, input_dim,
         all_y = torch.cat([y for _, y in f.data_loader])
         fail_rate = float((all_y < threshold).float().mean())
         # Higher pos_weight for factories with low failure rate (e.g. AI4I ~4%)
-        pw = min(6.0, max(1.5, 0.12 / max(fail_rate, 0.01)))
+        pw = 1.0 if ABLATE_LOSSW else min(6.0, max(1.5, 0.12 / max(fail_rate, 0.01)))
         factory_pw.append(pw)
         print(f"  Factory {f.id}: fail_rate={fail_rate:.3f}  pos_weight={pw:.2f}")
 
@@ -546,10 +580,10 @@ def run_mafl_pdm(train_loaders, test_loaders, factory_sources, input_dim,
         pm.load_state_dict(global_model.state_dict())
         opt_p = torch.optim.Adam(pm.parameters(), lr=3e-4)
         pm.train()
-        for _ in range(8):
+        for _ in range(PERS_EPOCHS):
             for x, y in f.data_loader:
                 opt_p.zero_grad()
-                pred = pm(x).clamp(0.0, 1.0)
+                pred = _clamp_for_loss(pm(x))
                 w = torch.where(y < threshold,
                                 torch.full_like(y, pw), torch.ones_like(y))
                 loss = (huber_p(pred, y) * w).mean()
@@ -614,12 +648,12 @@ MAFL_THRESHOLD = GLOBAL_THRESHOLD  # use the same semantically-grounded threshol
 # BASELINE UTILITIES  (no Opacus dependency)
 # ================================================================
 def _one_epoch(model, loader, optimizer, global_model=None,
-               mu=0.0, failure_thr=0.3, pos_weight=1.5):
+               mu=0.0, failure_thr=0.3, pos_weight=POS_WEIGHT):
     model.train(); total, n = 0.0, 0
     huber = nn.HuberLoss(delta=1.0, reduction="none")
     for x, y in loader:
         optimizer.zero_grad()
-        pred = model(x).clamp(0.0, 1.0)
+        pred = _clamp_for_loss(model(x))
         base = huber(pred, y)
         w    = torch.where(y < failure_thr,
                            torch.full_like(y, pos_weight), torch.ones_like(y))
@@ -1080,6 +1114,7 @@ for _i in range(len(TRAIN_LOADERS)):
 
 _payload = {
     "seed": SEED,
+    "ablation": ABLATION_TAG,
     "threshold": float(GLOBAL_THRESHOLD),
     "naive_rmse": float(_naive_rmse),
     "mean_train_rul": float(_mean_pred),
@@ -1092,7 +1127,8 @@ _payload = {
     "mafl_per_factory": _per_factory,
 }
 
-_out = RESULT_DIR / ("metrics_seed%d.json" % SEED)
+_tag = "" if ABLATION_TAG == "_full" else ABLATION_TAG
+_out = RESULT_DIR / ("metrics%s_seed%d.json" % (_tag, SEED))
 with open(_out, "w", encoding="utf8") as _fh:
     json.dump(_payload, _fh, indent=2)
 print("\nWrote", _out)

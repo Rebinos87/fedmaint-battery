@@ -1,0 +1,124 @@
+Opacus available.
+Imports done.
+Factory 0 (Predictive Maintenance):  37313 seqs  RUL [0.000,1.000]  fail<0.3: 17127 (45.9%)
+Factory 1 (Predictive Maintenance):  37313 seqs  RUL [0.000,1.000]  fail<0.3: 16471 (44.1%)
+Factory 2 (Predictive Maintenance):  37315 seqs  RUL [0.000,1.000]  fail<0.3: 16871 (45.2%)
+Factory 3 (Measures):  30312 seqs  RUL [0.000,1.000]  fail<0.3: 13536 (44.7%)
+Global failure threshold (20th pct of training RUL): 0.1519
+Train: 40000  Test: 28452
+  Factory 0: train_fail=21.2%  test_fail=20.7%
+  Factory 1: train_fail=18.6%  test_fail=19.5%
+  Factory 2: train_fail=20.6%  test_fail=20.7%
+  Factory 3: train_fail=19.6%  test_fail=19.7%
+=================================================================
+MAFL-PdM
+=================================================================
+  Factory 0 (Predictive Maintenance): eps_budget=3.0
+  Factory 1 (Predictive Maintenance): eps_budget=5.0
+  Factory 2 (Predictive Maintenance): eps_budget=8.0
+  Factory 3 (Measures): eps_budget=7.0
+
+--- Round 1/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0174  eps=0.757
+  Factory 3: loss=0.0218  eps=0.757
+  Factory 0: loss=0.0157  eps=0.757
+  Factory 2: loss=0.0286  eps=0.757
+  Avg loss=0.0209  Avg eps=0.757  Clusters={1: 1, 3: 0, 0: 1, 2: 1}
+
+--- Round 2/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0020  eps=1.049
+  Factory 3: loss=0.0102  eps=1.049
+  Factory 0: loss=0.0046  eps=1.049
+  Factory 2: loss=0.0064  eps=1.049
+  Avg loss=0.0058  Avg eps=1.049  Clusters={1: 0, 3: 0, 0: 1, 2: 0}
+
+--- Round 3/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 3: loss=0.0084  eps=1.289
+  Factory 0: loss=0.0032  eps=1.289
+  Factory 1: loss=0.0016  eps=1.289
+  Factory 2: loss=0.0047  eps=1.289
+  Avg loss=0.0045  Avg eps=1.289  Clusters={3: 1, 0: 0, 1: 0, 2: 1}
+
+--- Round 4/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0017  eps=1.496
+  Factory 0: loss=0.0030  eps=1.496
+  Factory 3: loss=0.0074  eps=1.496
+  Factory 2: loss=0.0038  eps=1.496
+  Avg loss=0.0040  Avg eps=1.496  Clusters={1: 0, 0: 0, 3: 1, 2: 1}
+
+--- Round 5/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 3: loss=0.0075  eps=1.681
+  Factory 2: loss=0.0039  eps=1.681
+  Factory 1: loss=0.0014  eps=1.681
+  Factory 0: loss=0.0020  eps=1.681
+  Avg loss=0.0037  Avg eps=1.681  Clusters={3: 0, 2: 0, 1: 0, 0: 1}
+
+--- Round 6/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 0: loss=0.0021  eps=1.849
+  Factory 1: loss=0.0013  eps=1.849
+  Factory 2: loss=0.0034  eps=1.849
+  Factory 3: loss=0.0070  eps=1.849
+  Avg loss=0.0034  Avg eps=1.849  Clusters={0: 0, 1: 0, 2: 1, 3: 1}
+
+--- Round 7/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0012  eps=2.007
+  Factory 3: loss=0.0070  eps=2.007
+  Factory 2: loss=0.0038  eps=2.007
+  Factory 0: loss=0.0018  eps=2.007
+  Avg loss=0.0035  Avg eps=2.007  Clusters={1: 0, 3: 0, 2: 0, 0: 1}
+
+--- Round 8/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 0: loss=0.0017  eps=2.155
+  Factory 2: loss=0.0034  eps=2.155
+  Factory 1: loss=0.0012  eps=2.155
+  Factory 3: loss=0.0066  eps=2.155
+  Avg loss=0.0032  Avg eps=2.155  Clusters={0: 1, 2: 0, 1: 1, 3: 0}
+
+--- Round 9/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0011  eps=2.295
+  Factory 0: loss=0.0015  eps=2.295
+  Factory 3: loss=0.0067  eps=2.295
+  Factory 2: loss=0.0034  eps=2.295
+  Avg loss=0.0032  Avg eps=2.295  Clusters={1: 1, 0: 0, 3: 1, 2: 1}
+
+--- Round 10/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 0: loss=0.0016  eps=2.428
+  Factory 1: loss=0.0012  eps=2.428
+  Factory 3: loss=0.0065  eps=2.428
+  Factory 2: loss=0.0030  eps=2.428
+  Avg loss=0.0031  Avg eps=2.428  Clusters={0: 0, 1: 0, 3: 1, 2: 1}
+
+--- Round 11/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0011  eps=2.557
+  Factory 2: loss=0.0031  eps=2.557
+  Factory 3: loss=0.0066  eps=2.557
+  Factory 0: loss=0.0014  eps=2.557
+  Avg loss=0.0030  Avg eps=2.557  Clusters={1: 0, 2: 0, 3: 0, 0: 1}
+
+--- Round 12/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 0: loss=0.0014  eps=2.680
+  Factory 1: loss=0.0011  eps=2.680

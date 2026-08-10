@@ -1,0 +1,446 @@
+Opacus available.
+Imports done.
+Factory 0 (Predictive Maintenance):  37313 seqs  RUL [0.000,1.000]  fail<0.3: 16748 (44.9%)
+Factory 1 (Predictive Maintenance):  37313 seqs  RUL [0.000,1.000]  fail<0.3: 16680 (44.7%)
+Factory 2 (Predictive Maintenance):  37315 seqs  RUL [0.000,1.000]  fail<0.3: 16773 (44.9%)
+Factory 3 (Measures):  30312 seqs  RUL [0.000,1.000]  fail<0.3: 13581 (44.8%)
+Global failure threshold (20th pct of training RUL): 0.1544
+Train: 40000  Test: 28452
+  Factory 0: train_fail=19.1%  test_fail=20.0%
+  Factory 1: train_fail=19.1%  test_fail=20.4%
+  Factory 2: train_fail=21.0%  test_fail=21.0%
+  Factory 3: train_fail=20.7%  test_fail=19.9%
+=================================================================
+MAFL-PdM
+=================================================================
+  Factory 0 (Predictive Maintenance): eps_budget=3.0
+  Factory 1 (Predictive Maintenance): eps_budget=5.0
+  Factory 2 (Predictive Maintenance): eps_budget=8.0
+  Factory 3 (Measures): eps_budget=7.0
+
+--- Round 1/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0262  eps=0.757
+  Factory 0: loss=0.0129  eps=0.757
+  Factory 3: loss=0.0206  eps=0.757
+  Factory 1: loss=0.0159  eps=0.757
+  Avg loss=0.0189  Avg eps=0.757  Clusters={2: 1, 0: 1, 3: 0, 1: 1}
+
+--- Round 2/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 3: loss=0.0103  eps=1.049
+  Factory 1: loss=0.0021  eps=1.049
+  Factory 2: loss=0.0065  eps=1.049
+  Factory 0: loss=0.0047  eps=1.049
+  Avg loss=0.0059  Avg eps=1.049  Clusters={3: 0, 1: 0, 2: 0, 0: 1}
+
+--- Round 3/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 3: loss=0.0087  eps=1.289
+  Factory 0: loss=0.0035  eps=1.289
+  Factory 1: loss=0.0015  eps=1.289
+  Factory 2: loss=0.0045  eps=1.289
+  Avg loss=0.0046  Avg eps=1.289  Clusters={3: 1, 0: 0, 1: 0, 2: 1}
+
+--- Round 4/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0038  eps=1.496
+  Factory 1: loss=0.0015  eps=1.496
+  Factory 0: loss=0.0032  eps=1.496
+  Factory 3: loss=0.0080  eps=1.496
+  Avg loss=0.0041  Avg eps=1.496  Clusters={2: 1, 1: 0, 0: 0, 3: 1}
+
+--- Round 5/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0035  eps=1.681
+  Factory 1: loss=0.0014  eps=1.681
+  Factory 0: loss=0.0029  eps=1.681
+  Factory 3: loss=0.0072  eps=1.681
+  Avg loss=0.0038  Avg eps=1.681  Clusters={2: 1, 1: 0, 0: 0, 3: 1}
+
+--- Round 6/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 0: loss=0.0026  eps=1.849
+  Factory 2: loss=0.0033  eps=1.849
+  Factory 3: loss=0.0066  eps=1.849
+  Factory 1: loss=0.0014  eps=1.849
+  Avg loss=0.0035  Avg eps=1.849  Clusters={0: 1, 2: 1, 3: 0, 1: 1}
+
+--- Round 7/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0031  eps=2.007
+  Factory 1: loss=0.0013  eps=2.007
+  Factory 0: loss=0.0022  eps=2.007
+  Factory 3: loss=0.0066  eps=2.007
+  Avg loss=0.0033  Avg eps=2.007  Clusters={2: 1, 1: 0, 0: 0, 3: 1}
+
+--- Round 8/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0028  eps=2.155
+  Factory 1: loss=0.0013  eps=2.155
+  Factory 0: loss=0.0022  eps=2.155
+  Factory 3: loss=0.0066  eps=2.155
+  Avg loss=0.0032  Avg eps=2.155  Clusters={2: 1, 1: 0, 0: 0, 3: 1}
+
+--- Round 9/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0027  eps=2.295
+  Factory 3: loss=0.0061  eps=2.295
+  Factory 1: loss=0.0013  eps=2.295
+  Factory 0: loss=0.0022  eps=2.295
+  Avg loss=0.0031  Avg eps=2.295  Clusters={2: 0, 3: 0, 1: 1, 0: 1}
+
+--- Round 10/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0024  eps=2.428
+  Factory 3: loss=0.0056  eps=2.428
+  Factory 1: loss=0.0013  eps=2.428
+  Factory 0: loss=0.0021  eps=2.428
+  Avg loss=0.0029  Avg eps=2.428  Clusters={2: 0, 3: 0, 1: 1, 0: 1}
+
+--- Round 11/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 0: loss=0.0021  eps=2.557
+  Factory 1: loss=0.0013  eps=2.557
+  Factory 3: loss=0.0055  eps=2.557
+  Factory 2: loss=0.0023  eps=2.557
+  Avg loss=0.0028  Avg eps=2.557  Clusters={0: 0, 1: 0, 3: 1, 2: 1}
+
+--- Round 12/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 0: loss=0.0016  eps=2.680
+  Factory 1: loss=0.0011  eps=2.680
+  Factory 3: loss=0.0058  eps=2.680
+  Factory 2: loss=0.0024  eps=2.680
+  Avg loss=0.0027  Avg eps=2.680  Clusters={0: 1, 1: 0, 3: 0, 2: 0}
+
+--- Round 13/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0011  eps=2.799
+  Factory 2: loss=0.0023  eps=2.799
+  Factory 3: loss=0.0054  eps=2.799
+  Factory 0: loss=0.0017  eps=2.799
+  Avg loss=0.0026  Avg eps=2.799  Clusters={1: 1, 2: 0, 3: 0, 0: 1}
+
+--- Round 14/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0010  eps=2.914
+  Factory 2: loss=0.0024  eps=2.914
+  Factory 0: loss=0.0014  eps=2.914
+  Factory 3: loss=0.0056  eps=2.914
+  Avg loss=0.0026  Avg eps=2.914  Clusters={1: 0, 2: 0, 0: 1, 3: 0}
+
+--- Round 15/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0010  eps=3.026
+  Factory 2: loss=0.0022  eps=3.026
+  Factory 3: loss=0.0055  eps=3.026
+  Factory 0: loss=0.0015  eps=3.026
+  Avg loss=0.0026  Avg eps=3.026  Clusters={1: 1, 2: 0, 3: 0, 0: 1}
+
+--- Round 16/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0009  eps=3.134
+  Factory 2: loss=0.0023  eps=3.134
+  Factory 3: loss=0.0055  eps=3.134
+  Avg loss=0.0029  Avg eps=3.134  Clusters={1: 1, 2: 0, 3: 0}
+
+--- Round 17/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0020  eps=3.240
+  Factory 3: loss=0.0050  eps=3.240
+  Factory 1: loss=0.0011  eps=3.240
+  Avg loss=0.0027  Avg eps=3.240  Clusters={2: 1, 3: 0, 1: 1}
+
+--- Round 18/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0010  eps=3.344
+  Factory 2: loss=0.0020  eps=3.344
+  Factory 3: loss=0.0050  eps=3.344
+  Avg loss=0.0027  Avg eps=3.344  Clusters={1: 1, 2: 0, 3: 0}
+
+--- Round 19/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0011  eps=3.445
+  Factory 2: loss=0.0020  eps=3.445
+  Factory 3: loss=0.0048  eps=3.445
+  Avg loss=0.0026  Avg eps=3.445  Clusters={1: 0, 2: 0, 3: 1}
+
+--- Round 20/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0010  eps=3.544
+  Factory 2: loss=0.0019  eps=3.544
+  Factory 3: loss=0.0049  eps=3.544
+  Avg loss=0.0026  Avg eps=3.544  Clusters={1: 1, 2: 0, 3: 0}
+
+--- Round 21/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0011  eps=3.641
+  Factory 2: loss=0.0019  eps=3.641
+  Factory 3: loss=0.0046  eps=3.641
+  Avg loss=0.0025  Avg eps=3.641  Clusters={1: 0, 2: 0, 3: 1}
+
+--- Round 22/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0018  eps=3.736
+  Factory 3: loss=0.0049  eps=3.736
+  Factory 1: loss=0.0010  eps=3.736
+  Avg loss=0.0026  Avg eps=3.736  Clusters={2: 0, 3: 0, 1: 1}
+
+--- Round 23/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0011  eps=3.829
+  Factory 3: loss=0.0047  eps=3.829
+  Factory 2: loss=0.0018  eps=3.829
+  Avg loss=0.0025  Avg eps=3.829  Clusters={1: 1, 3: 0, 2: 1}
+
+--- Round 24/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0009  eps=3.921
+  Factory 3: loss=0.0048  eps=3.921
+  Factory 2: loss=0.0018  eps=3.921
+  Avg loss=0.0025  Avg eps=3.921  Clusters={1: 1, 3: 0, 2: 0}
+
+--- Round 25/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0010  eps=4.011
+  Factory 2: loss=0.0017  eps=4.011
+  Factory 3: loss=0.0046  eps=4.011
+  Avg loss=0.0024  Avg eps=4.011  Clusters={1: 0, 2: 0, 3: 1}
+
+--- Round 26/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0017  eps=4.105
+  Factory 1: loss=0.0009  eps=4.100
+  Factory 3: loss=0.0046  eps=4.100
+  Avg loss=0.0024  Avg eps=4.101  Clusters={2: 1, 1: 0, 3: 1}
+
+--- Round 27/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0016  eps=4.229
+  Factory 1: loss=0.0010  eps=4.187
+  Factory 3: loss=0.0046  eps=4.187
+  Avg loss=0.0024  Avg eps=4.201  Clusters={2: 0, 1: 0, 3: 1}
+
+--- Round 28/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0009  eps=4.273
+  Factory 3: loss=0.0046  eps=4.303
+  Factory 2: loss=0.0017  eps=4.405
+  Avg loss=0.0024  Avg eps=4.327  Clusters={1: 1, 3: 0, 2: 0}
+
+--- Round 29/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 2: loss=0.0016  eps=4.689
+  Factory 3: loss=0.0047  eps=4.493
+  Factory 1: loss=0.0009  eps=4.358
+  Avg loss=0.0024  Avg eps=4.513  Clusters={2: 1, 3: 0, 1: 1}
+
+--- Round 30/30  (4 factories) ---
+C:\Anaconda\Lib\site-packages\opacus\accountants\analysis\rdp.py:332: UserWarning: Optimal order is the largest alpha. Please consider expanding the range of alphas to get a tighter privacy bound.
+  warnings.warn(
+  Factory 1: loss=0.0008  eps=4.441
+  Factory 2: loss=0.0015  eps=5.522
+  Factory 3: loss=0.0046  eps=4.986
+  Avg loss=0.0023  Avg eps=4.983  Clusters={1: 1, 2: 0, 3: 0}
+  Factory 0: RUL=0.639  Action=NORMAL
+  Factory 1: RUL=0.650  Action=NORMAL
+  Factory 0: fail_rate=0.191  pos_weight=1.50
+  Factory 1: fail_rate=0.191  pos_weight=1.50
+  Factory 2: fail_rate=0.210  pos_weight=1.50
+  Factory 3: fail_rate=0.207  pos_weight=1.50
+
+Personalising global model per factory (8 epochs, adaptive pos_weight)...
+
+Evaluating on held-out test sets (personalised models)...
+    preds [0.0816,0.9093] true_fail=1495  pred_fail=1422
+    preds [0.0846,0.8913] true_fail=1525  pred_fail=1603
+    preds [0.0286,0.9661] true_fail=1565  pred_fail=1510
+    preds [0.0069,1.0000] true_fail=1206  pred_fail=872
+
+MAFL-PdM: RMSE=0.0486  MAE=0.0340  F1=0.8078  Prec=0.8365  Recall=0.7810  AvgEps=4.494
+=================================================================
+Centralized (upper bound)
+=================================================================
+  Epoch 5/20  loss=0.0040
+  Epoch 10/20  loss=0.0027
+  Epoch 15/20  loss=0.0026
+  Epoch 20/20  loss=0.0022
+    preds [0.0517,1.0000] true_fail=5791  pred_fail=4775
+    preds [0.0829,0.9190] true_fail=1495  pred_fail=1385
+    preds [0.0742,0.9177] true_fail=1525  pred_fail=1398
+    preds [0.0835,0.9237] true_fail=1565  pred_fail=1030
+    preds [0.0517,1.0000] true_fail=1206  pred_fail=962
+  RMSE=0.0513  F1=0.8359  Recall=0.7626
+=================================================================
+Vanilla FedAvg
+=================================================================
+  Round 1: avg_loss=0.0171
+  Round 2: avg_loss=0.0078
+  Round 3: avg_loss=0.0083
+  Round 4: avg_loss=0.0081
+  Round 5: avg_loss=0.0076
+  Round 6: avg_loss=0.0073
+  Round 7: avg_loss=0.0069
+  Round 8: avg_loss=0.0065
+  Round 9: avg_loss=0.0060
+  Round 10: avg_loss=0.0057
+
+Evaluating...
+    preds [0.0340,0.8249] true_fail=5791  pred_fail=6821
+    preds [0.4881,0.8249] true_fail=1495  pred_fail=0
+    preds [0.2113,0.6300] true_fail=1525  pred_fail=0
+    preds [0.0769,0.3254] true_fail=1565  pred_fail=5571
+    preds [0.0340,0.7853] true_fail=1206  pred_fail=1250
+  RMSE=0.2387  F1=0.3695  Recall=0.4023
+=================================================================
+FedProx (no clustering)
+=================================================================
+  Round 1: avg_loss=0.0265
+  Round 2: avg_loss=0.0101
+  Round 3: avg_loss=0.0107
+  Round 4: avg_loss=0.0111
+  Round 5: avg_loss=0.0107
+  Round 6: avg_loss=0.0105
+  Round 7: avg_loss=0.0099
+  Round 8: avg_loss=0.0101
+  Round 9: avg_loss=0.0097
+  Round 10: avg_loss=0.0093
+
+Evaluating...
+    preds [0.0000,1.0000] true_fail=5791  pred_fail=7718
+    preds [0.6184,1.0000] true_fail=1495  pred_fail=0
+    preds [0.2060,0.7449] true_fail=1525  pred_fail=0
+    preds [0.0000,0.2815] true_fail=1565  pred_fail=6133
+    preds [0.0000,0.9766] true_fail=1206  pred_fail=1585
+  RMSE=0.2957  F1=0.3587  Recall=0.4184
+=================================================================
+Static DP-FedAvg
+=================================================================
+  Round 1: avg_loss=0.0171
+  Round 2: avg_loss=0.0181
+  Round 3: avg_loss=0.0239
+  Round 4: avg_loss=0.0292
+  Round 5: avg_loss=0.0363
+  Round 6: avg_loss=0.0422
+  Round 7: avg_loss=0.0522
+  Round 8: avg_loss=0.0567
+  Round 9: avg_loss=0.0598
+  Round 10: avg_loss=0.0667
+
+Evaluating...
+    preds [0.0000,1.0000] true_fail=5791  pred_fail=13560
+    preds [0.0000,1.0000] true_fail=1495  pred_fail=847
+    preds [0.0000,1.0000] true_fail=1525  pred_fail=3120
+    preds [0.0000,1.0000] true_fail=1565  pred_fail=6590
+    preds [0.0000,1.0000] true_fail=1206  pred_fail=3003
+  RMSE=0.4879  F1=0.3728  Recall=0.6229
+=================================================================
+Local-Only
+=================================================================
+    preds [0.0854,0.9623] true_fail=1495  pred_fail=1300
+  Factory 0 (Predictive Maintenance): RMSE=0.0343  F1=0.8823
+    preds [0.0828,0.8743] true_fail=1525  pred_fail=1388
+  Factory 1 (Predictive Maintenance): RMSE=0.0307  F1=0.9035
+    preds [0.0736,0.9678] true_fail=1565  pred_fail=1321
+  Factory 2 (Predictive Maintenance): RMSE=0.0322  F1=0.8011
+    preds [0.0000,0.0000] true_fail=1206  pred_fail=6063
+  Factory 3 (Measures): RMSE=0.4673  F1=0.3318
+  Overall: RMSE=0.2176  F1=0.6192
+
+Naive mean predictor RMSE: 0.2447  (mean RUL=0.3924)
+
+===========================================================================
+OVERALL COMPARISON  (combined test set | threshold=0.1544)
+===========================================================================
+                       RMSE     MAE      F1  Precision  Recall Avg eps
+Method                                                                
+MAFL-PdM             0.0486  0.0340  0.8078     0.8365  0.7810    4.49
+Centralized          0.0513  0.0311  0.8359     0.9248  0.7626     N/A
+Vanilla FedAvg       0.2387  0.1827  0.3695     0.3416  0.4023     N/A
+FedProx (no clust.)  0.2957  0.2265  0.3587     0.3139  0.4184     N/A
+Static DP-FedAvg     0.4879  0.4113  0.3728     0.2660  0.6229    ~5.0
+Local-Only           0.2176  0.1045  0.6192     0.4876  0.8480     N/A
+
+————————————————————————————————————————————————————————————
+DATASET: Measures
+————————————————————————————————————————————————————————————
+                       RMSE     MAE      F1  Precision  Recall
+Method                                                        
+MAFL-PdM             0.0830  0.0622  0.7257     0.8647  0.6252
+Centralized          0.0840  0.0577  0.7648     0.8617  0.6874
+Vanilla FedAvg       0.1380  0.1010  0.6230     0.6120  0.6343
+FedProx (no clust.)  0.1542  0.1232  0.6148     0.5413  0.7114
+Static DP-FedAvg     0.3958  0.3262  0.4253     0.2980  0.7421
+Local-Only           0.4673  0.3958  0.3318     0.1989  1.0000
+
+————————————————————————————————————————————————————————————
+DATASET: Predictive Maintenance
+————————————————————————————————————————————————————————————
+                       RMSE     MAE      F1  Precision  Recall
+Method                                                        
+MAFL-PdM             0.0338  0.0264  0.8265     0.8311  0.8220
+Centralized          0.0379  0.0239  0.8543     0.9407  0.7823
+Vanilla FedAvg       0.2593  0.2048  0.3082     0.2809  0.3413
+FedProx (no clust.)  0.3235  0.2545  0.2920     0.2552  0.3413
+Static DP-FedAvg     0.5100  0.4344  0.3582     0.2569  0.5915
+Local-Only           0.0324  0.0256  0.8622     0.9242  0.8081
+
+===========================================================================
+PER-FACTORY RESULTS (MAFL-PdM personalised models)
+===========================================================================
+  Factory 0 (Predictive Maintenance):  RMSE=0.0307  MAE=0.0243  F1=0.8920  Prec=0.9149  Recall=0.8702  eps=3.03
+  Factory 1 (Predictive Maintenance):  RMSE=0.0288  MAE=0.0225  F1=0.9111  Prec=0.8890  Recall=0.9344  eps=4.44
+  Factory 2 (Predictive Maintenance):  RMSE=0.0407  MAE=0.0325  F1=0.6784  Prec=0.6907  Recall=0.6665  eps=5.52
+  Factory 3 (Measures):  RMSE=0.0830  MAE=0.0622  F1=0.7257  Prec=0.8647  Recall=0.6252  eps=4.99
+C:\Users\Tech Line\Desktop\mafl-pdm\src\mafl_pdm.py:904: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  plt.show()
+Saved: mafl_comparison.png
+C:\Users\Tech Line\Desktop\mafl-pdm\src\mafl_pdm.py:936: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+  plt.show()
+Saved: mafl_scatter_per_factory.png
+Saved: figures/centralised_scatter.png
+Saved: figures/fedavg_scatter.png
+Saved: figures/fedprox_scatter.png
+Saved: figures/dp_fedavg_scatter.png
+Saved: figures/local_factory0_scatter.png
+Saved: figures/local_factory1_scatter.png
+Saved: figures/local_factory2_scatter.png
+Saved: figures/local_factory3_scatter.png
+Saved: figures/mafl_factory0_scatter.png
+Saved: figures/mafl_factory1_scatter.png
+Saved: figures/mafl_factory2_scatter.png
+Saved: figures/mafl_factory3_scatter.png
+
+All figures saved to ./figures/
+
+Wrote C:\Users\Tech Line\Desktop\mafl-pdm\results\metrics_seed46.json

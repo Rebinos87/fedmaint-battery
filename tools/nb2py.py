@@ -41,6 +41,37 @@ FIG_DIR.mkdir(exist_ok=True)
 RESULT_DIR.mkdir(exist_ok=True)
 os.chdir(REPO_ROOT)
 
+# MAFL_CLAMP_IN_LOSS=1 (default) reproduces the behaviour of the submitted
+# manuscript: predictions are clamped to [0,1] inside the training loss.
+# torch.clamp has EXACTLY ZERO gradient outside its range, so once a model's
+# raw output leaves [0,1] for every sample the gradient vanishes and training
+# is permanently dead -- the model then predicts a constant and cannot recover.
+# MAFL_CLAMP_IN_LOSS=0 leaves the raw linear output in the loss and clamps only
+# at evaluation, which is what the manuscript's Table 1 actually describes
+# ("None (raw linear, clamped in evaluation)").
+CLAMP_IN_LOSS = os.environ.get("MAFL_CLAMP_IN_LOSS", "1") == "1"
+
+
+def _clamp_for_loss(pred):
+    return pred.clamp(0.0, 1.0) if CLAMP_IN_LOSS else pred
+
+
+# Ablation switches. Each disables exactly one mechanism; all default to off,
+# so an unset environment reproduces the full MAFL-PdM configuration.
+#   MAFL_ABLATE_PERS    -- skip post-federation personalisation entirely
+#   MAFL_ABLATE_CLUSTER -- aggregate all client updates uniformly (no K-means,
+#                          no 80/20 primary/minority weighting)
+#   MAFL_ABLATE_LOSSW   -- disable failure-sensitive loss weighting (all
+#                          per-sample weights fixed at 1.0)
+ABLATE_PERS = os.environ.get("MAFL_ABLATE_PERS", "0") == "1"
+ABLATE_CLUSTER = os.environ.get("MAFL_ABLATE_CLUSTER", "0") == "1"
+ABLATE_LOSSW = os.environ.get("MAFL_ABLATE_LOSSW", "0") == "1"
+POS_WEIGHT = 1.0 if ABLATE_LOSSW else 1.5
+PERS_EPOCHS = 0 if ABLATE_PERS else 8
+ABLATION_TAG = "".join(t for t, on in [
+    ("_noPers", ABLATE_PERS), ("_noClust", ABLATE_CLUSTER),
+    ("_noLossW", ABLATE_LOSSW)] if on) or "_full"
+
 '''
 
 OLD_DATA_LINE = '    data_dir = r"C:\\Users\\Tech Line\\Downloads"'
@@ -89,6 +120,7 @@ for _i in range(len(TRAIN_LOADERS)):
 
 _payload = {
     "seed": SEED,
+    "ablation": ABLATION_TAG,
     "threshold": float(GLOBAL_THRESHOLD),
     "naive_rmse": float(_naive_rmse),
     "mean_train_rul": float(_mean_pred),
@@ -101,11 +133,37 @@ _payload = {
     "mafl_per_factory": _per_factory,
 }
 
-_out = RESULT_DIR / ("metrics_seed%d.json" % SEED)
+_tag = "" if ABLATION_TAG == "_full" else ABLATION_TAG
+_out = RESULT_DIR / ("metrics%s_seed%d.json" % (_tag, SEED))
 with open(_out, "w", encoding="utf8") as _fh:
     json.dump(_payload, _fh, indent=2)
 print("\\nWrote", _out)
 '''
+
+# the three clamps that sit inside the TRAINING loss (all other clamps in the
+# notebook are evaluation-only and are left untouched)
+LOSS_CLAMPS = {
+    'pred = pred.clamp(0.0, 1.0)  # keep predictions in [0,1] during training':
+        'pred = _clamp_for_loss(pred)',
+    'pred = pm(x).clamp(0.0, 1.0)': 'pred = _clamp_for_loss(pm(x))',
+    'pred = model(x).clamp(0.0, 1.0)': 'pred = _clamp_for_loss(model(x))',
+}
+
+# ablation hooks
+ABLATION_PATCHES = {
+    # personalisation: 8 fine-tuning epochs -> 0 when ablated
+    'for _ in range(8):': 'for _ in range(PERS_EPOCHS):',
+    # clustering: bypass K-means grouping and the 80/20 weighting
+    '            agg = {k: 0.8 * agg_primary[k] + 0.2 * agg_minority[k] for k in agg_primary}':
+        '            agg = (self.aggregator.aggregate(list(updates.values()))\n'
+        '                   if ABLATE_CLUSTER else\n'
+        '                   {k: 0.8 * agg_primary[k] + 0.2 * agg_minority[k]\n'
+        '                    for k in agg_primary})',
+    # loss weighting: fixed and adaptive failure weights
+    'failure_thr=0.3, pos_weight=1.5': 'failure_thr=0.3, pos_weight=POS_WEIGHT',
+    'pw = min(6.0, max(1.5, 0.12 / max(fail_rate, 0.01)))':
+        'pw = 1.0 if ABLATE_LOSSW else min(6.0, max(1.5, 0.12 / max(fail_rate, 0.01)))',
+}
 
 # top-level figures the notebook writes to the working directory
 FIG_REDIRECTS = {
@@ -118,6 +176,8 @@ chunks = [HEADER]
 replaced = 0
 redirected = 0
 seeded = 0
+clamped = 0
+ablated = set()
 for cell in nb['cells']:
     if cell['cell_type'] != 'code':
         continue
@@ -136,6 +196,14 @@ for cell in nb['cells']:
         if old in src:
             src = src.replace(old, new)
             redirected += 1
+    for old, new in LOSS_CLAMPS.items():
+        if old in src:
+            src = src.replace(old, new)
+            clamped += 1
+    for old, new in ABLATION_PATCHES.items():
+        if old in src:
+            src = src.replace(old, new)
+            ablated.add(old)
     chunks.append(src.rstrip() + '\n')
 
 if replaced != 1:
@@ -145,6 +213,12 @@ if seeded != 1:
 if redirected != len(FIG_REDIRECTS):
     sys.exit('expected %d figure redirects, applied %d'
              % (len(FIG_REDIRECTS), redirected))
+missing = set(ABLATION_PATCHES) - ablated
+if missing:
+    sys.exit('ablation hooks not found: %r' % sorted(missing))
+if clamped != len(LOSS_CLAMPS):
+    sys.exit('expected %d loss-clamp rewrites, applied %d'
+             % (len(LOSS_CLAMPS), clamped))
 
 chunks.append(FOOTER)
 open(out_path, 'w', encoding='utf8').write('\n\n'.join(chunks))

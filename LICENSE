@@ -1,0 +1,40 @@
+MIT License
+
+Copyright (c) 2026 Rebin Saleh, Engida Ephrem Alamerew, Balázs Villányi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+NOTE ON THE DATASETS
+
+The MIT licence above covers the code in this repository only. The files in
+data/ are third-party datasets redistributed for reproducibility and retain
+their original terms:
+
+  data/measures.csv
+      Cambra et al., "A real-world IIoT dataset for predictive maintenance of
+      metalworking fluids", Data in Brief, 2025.
+      https://doi.org/10.71486/w044-c137 -- licensed CC BY-NC.
+
+  data/predictive-maintenance-dataset.csv
+      Axenie and Bortoli, "Predictive maintenance dataset", Zenodo, 2020.
+      https://doi.org/10.5281/zenodo.3653909 -- recorded as "Other (open)".
+
+Cite the original sources, not this repository, when using the data.

@@ -14,27 +14,65 @@ splits and thresholds.
 
 ```bash
 pip install -r requirements.txt
-python src/mafl_pdm.py
+python tools/run_all_seeds.py
 ```
 
-One command, no arguments, no downloads — the datasets are in `data/`. Roughly
-40 minutes on a laptop CPU. Everything is seeded (`SEED = 42`).
+No arguments, no downloads — the datasets are in `data/`. Five seeds, roughly
+20 minutes each on a laptop CPU. A single run is `python src/mafl_pdm.py`
+(seed 42; override with `MAFL_SEED`). Aggregate with:
+
+```bash
+python tools/aggregate.py     # writes results/aggregate.md
+```
 
 Outputs:
 
 | Path | Contents |
 |---|---|
-| `results/run_seed42.log` | Full console log of the reference run |
-| `results/paper_vs_run.md` | Reported paper values against that run |
+| `results/run_seed<N>.log` | Full console log per seed |
+| `results/metrics_seed<N>.json` | Machine-readable metrics per seed |
+| `results/aggregate.md` | Mean ± std over seeds, plus the paired Wilcoxon test |
+| `results/as_submitted/` | Results under the original clamped-loss formulation |
 | `figures/*.png` | Scatter plots and the comparison chart |
 
 `src/mafl_pdm.py` is generated from `notebooks/MAFL_PdM_Fixed.ipynb` by
-`tools/nb2py.py`, which changes only the data path, the figure output paths, and
-the matplotlib backend. Regenerate with:
+`tools/nb2py.py`. Regenerate with:
 
 ```bash
 python tools/nb2py.py notebooks/MAFL_PdM_Fixed.ipynb src/mafl_pdm.py
 ```
+
+### Environment switches
+
+| Variable | Default | Effect |
+|---|---|---|
+| `MAFL_SEED` | `42` | Random seed |
+| `MAFL_DATA_DIR` | `./data` | Dataset location |
+| `MAFL_CLAMP_IN_LOSS` | `1` | `1` reproduces the original clamped-loss training; `0` is the corrected path used for all reported results (see below) |
+| `MAFL_ABLATE_PERS` | `0` | Skip post-federation personalisation |
+| `MAFL_ABLATE_CLUSTER` | `0` | Aggregate all updates uniformly (no CMFL-PdM) |
+| `MAFL_ABLATE_LOSSW` | `0` | Disable failure-sensitive loss weighting |
+
+Ablations: `python tools/run_ablations.py` (3 configurations × 5 seeds).
+
+## A training-stability bug worth knowing about
+
+The original implementation clamped predictions to `[0,1]` *inside the training
+loss*. `torch.clamp` has **exactly zero gradient outside its range**, so any
+model whose raw output drifted below zero for every sample stopped receiving
+gradient and could never recover — it converged to a constant prediction, giving
+RMSE ≈ 0.46 (worse than predicting the mean), recall exactly 1.0, and precision
+at the base rate.
+
+This is a silent failure: the run completes, the loss curve looks plausible, and
+the metrics are finite. Under that formulation **2 of 5 seeds produced at least
+one collapsed model**, and on one seed the proposed method and the centralised
+baseline collapsed to numerically identical values.
+
+Leaving the raw linear output in the loss and clamping only at evaluation — which
+is what the manuscript's Table 1 describes — removes the failure mode entirely.
+All reported results use `MAFL_CLAMP_IN_LOSS=0`. Set it to `1` to reproduce the
+collapse; `results/as_submitted/` holds those runs.
 
 ## Datasets
 
@@ -88,21 +126,30 @@ results/     reference run log and the paper-vs-run comparison
 figures/     generated plots
 ```
 
-## Known discrepancies with the submitted manuscript
+## Relationship to the manuscript
 
-`results/paper_vs_run.md` compares every reported number against this run.
-In short: the headline table (Table 2) and the per-dataset table (Table 3)
-reproduce closely, but **Table 4's per-factory rows and the reported dataset
-sizes do not**, and the paper's "beats centralised" claim does not survive
-re-running. Read that file before citing any number from the manuscript.
+`results/paper_vs_run.md` records the audit of the originally submitted numbers
+against this code. The manuscript has since been revised so that every reported
+value comes from `results/aggregate.md`. The substantive corrections were:
+
+- Results are now means ± standard deviation over five seeds, not a single run.
+- Dataset sizes corrected to 40,000 train / 28,452 test (the submitted 47,968 /
+  30,444 are unreachable under a 10,000-per-factory cap across four factories).
+- The failure threshold is derived from the training split and so varies with the
+  seed (τ = 0.1538 ± 0.0035); it is not a fixed 0.1517.
+- The per-factory table was wrong. Factory 2 scores F1 0.690 ± 0.033, not 0.806,
+  and is weaker than the cross-domain Factory 3.
+- MAFL-PdM and centralised training are **tied** on F1; the win is on RMSE
+  (5/5 seeds, one-sided Wilcoxon p = 0.031).
+- Local-only training is the strongest configuration measured and is now
+  reported as such.
 
 ## Licensing
 
-The code has **no licence yet** — pending agreement between the three authors.
-Until one is added, all rights are reserved and the code may not be reused.
+Code: MIT (see `LICENSE`).
 
-The datasets keep their own terms and are *not* covered by any licence this
-repository adopts: `measures.csv` is CC BY-NC (attribution, non-commercial);
-`predictive-maintenance-dataset.csv` is listed on Zenodo only as "Other (open)",
-which is not a standard licence — confirm the terms with the depositors before
-redistributing this repository publicly.
+The datasets keep their own terms and are **not** covered by that licence:
+`measures.csv` is CC BY-NC (attribution, non-commercial); Zenodo records
+`predictive-maintenance-dataset.csv` only as "Other (open)", which is not a
+standard licence. Confirm the terms with the depositors before making this
+repository public or redistributing the data.
