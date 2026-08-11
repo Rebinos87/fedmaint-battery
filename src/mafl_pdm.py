@@ -402,9 +402,8 @@ class FederatedOrchestrator:
 
     def _select(self, factories, drift_flags, rate=1.0):
         # rate=1.0: every factory participates every round.
-        # AI4I factories (3,4) carry the only real (non-synthetic) failure
-        # signal and were being starved under rate=0.8 random sampling,
-        # which biased the global model toward the majority synthetic data.
+        # With only four clients, rate<1.0 intermittently excluded Factory 3
+        # and biased the global model toward the elevator-door domain.
         n_sel    = max(1, int(len(factories) * rate))
         drifted  = [f for f, d in zip(factories, drift_flags) if d]
         normal   = [f for f, d in zip(factories, drift_flags) if not d]
@@ -435,8 +434,8 @@ class FederatedOrchestrator:
         primary  = max(counts, key=counts.get)
         # Downweight (not discard) the minority cluster: clustering should
         # filter noisy/Byzantine updates, but fully zeroing the minority
-        # cluster every round permanently erased AI4I's signal whenever it
-        # landed there, starving the model of real failure data.
+        # cluster every round removed a participant's contribution entirely
+        # whenever it landed there.
         primary_upds   = [upd for fid, upd in updates.items() if clusters[fid] == primary]
         minority_upds  = [upd for fid, upd in updates.items() if clusters[fid] != primary]
         agg_primary    = self.aggregator.aggregate(primary_upds)
@@ -567,7 +566,7 @@ def run_mafl_pdm(train_loaders, test_loaders, factory_sources, input_dim,
     for f in factories:
         all_y = torch.cat([y for _, y in f.data_loader])
         fail_rate = float((all_y < threshold).float().mean())
-        # Higher pos_weight for factories with low failure rate (e.g. AI4I ~4%)
+        # Higher pos_weight for factories with a low local failure rate
         pw = 1.0 if ABLATE_LOSSW else min(6.0, max(1.5, 0.12 / max(fail_rate, 0.01)))
         factory_pw.append(pw)
         print(f"  Factory {f.id}: fail_rate={fail_rate:.3f}  pos_weight={pw:.2f}")

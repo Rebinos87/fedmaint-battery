@@ -103,7 +103,7 @@ Zenodo records the licence only as "Other (open)" — see *Licensing* below.
 
 Real-world IIoT time series for predictive maintenance of metalworking fluids
 (cutting fluid analysis, SmarTaladrine project): pH, conductivity (µS/cm),
-concentration (Brix %), and temperature (°C) at 5-minute intervals. 30,331 rows,
+concentration (Brix %), and temperature (°C) at 5-minute intervals. 30,332 rows,
 comma-delimited.
 
 > Cambra, C., Movilla, F., de Miguel, F., Urda, D., Velasco, N. and Herrero, Á.
