@@ -1,1 +1,31 @@
 === noPers seed 42 -> run_noPers_seed42.log
+    exit=0  24.4 min
+=== noPers seed 43 -> run_noPers_seed43.log
+    exit=0  18.2 min
+=== noPers seed 44 -> run_noPers_seed44.log
+    exit=0  17.9 min
+=== noPers seed 45 -> run_noPers_seed45.log
+    exit=0  17.5 min
+=== noPers seed 46 -> run_noPers_seed46.log
+    exit=0  17.5 min
+=== noClust seed 42 -> run_noClust_seed42.log
+    exit=0  18.8 min
+=== noClust seed 43 -> run_noClust_seed43.log
+    exit=0  18.7 min
+=== noClust seed 44 -> run_noClust_seed44.log
+    exit=0  18.9 min
+=== noClust seed 45 -> run_noClust_seed45.log
+    exit=0  19.0 min
+=== noClust seed 46 -> run_noClust_seed46.log
+    exit=0  19.0 min
+=== noLossW seed 42 -> run_noLossW_seed42.log
+    exit=0  18.8 min
+=== noLossW seed 43 -> run_noLossW_seed43.log
+    exit=0  18.7 min
+=== noLossW seed 44 -> run_noLossW_seed44.log
+    exit=0  18.7 min
+=== noLossW seed 45 -> run_noLossW_seed45.log
+    exit=0  18.8 min
+=== noLossW seed 46 -> run_noLossW_seed46.log
+    exit=0  18.9 min
+all ablation runs complete
