@@ -83,7 +83,8 @@ collapse; `results/as_submitted/` holds those runs.
 ## Datasets
 
 Both are third-party datasets redistributed here for reproducibility. **Cite the
-original sources, not this repository.**
+original sources, not this repository.** Full attribution, licence terms, and a
+removal undertaking are in [DATA_NOTICE.md](DATA_NOTICE.md).
 
 ### `data/predictive-maintenance-dataset.csv` — Factories 0–2
 
