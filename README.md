@@ -1,14 +1,20 @@
 # MAFL-PdM
 
 Reference implementation for **"MAFL-PdM: A Multi-Agent Federated Learning Framework
-for Privacy-Preserving Predictive Maintenance Across Heterogeneous Industrial IoT
+for Personalised Predictive Maintenance Across Heterogeneous Industrial IoT
 Sites"** (Saleh, Alamerew, Villányi).
 
 Four Factory Agents train an LSTM + temporal-attention RUL model under a
-clustering-driven federated orchestrator (CMFL-PdM) with per-factory differential
-privacy budgets, followed by post-federation personalisation. Five baselines
-(centralised, FedAvg, FedProx, static DP-FedAvg, local-only) run on identical
-splits and thresholds.
+clustering-driven federated orchestrator (CMFL-PdM), followed by post-federation
+personalisation. Five baselines (centralised, FedAvg, FedProx, FedAvg + weight
+noise, local-only) run on identical splits and thresholds.
+
+**Headline result:** personalisation carries the framework almost entirely
+(−0.457 F1 when removed); cluster-aware aggregation (−0.002) and
+failure-sensitive loss weighting (−0.010) fall within seed noise at four
+clients. See `results/ablation.md`. The framework tracks per-factory privacy
+budgets but adds no gradient noise — read *Note on differential privacy* below
+before citing anything about privacy.
 
 ## Reproducing the results
 
