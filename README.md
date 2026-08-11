@@ -126,6 +126,34 @@ results/     reference run log and the paper-vs-run comparison
 figures/     generated plots
 ```
 
+## Note on differential privacy
+
+The framework instantiates an Opacus RDP accountant per factory and tracks a
+per-factory budget, but **`inject_noise=False` in all runs** — no calibrated
+noise is ever added to gradients (see `src/mafl_pdm.py`, the `local_train` call
+around line 555). The reported results are those of a federated system that
+keeps raw data local, **not** of a differentially private one.
+
+Switching the flag on would not by itself make the accounting sound. Three
+DP-SGD conditions are unmet:
+
+1. `clip_grad_norm_` clips the *averaged mini-batch* gradient, not per-sample
+   gradients, so the sensitivity of the batch sum to any one example is unbounded.
+2. The accountant is stepped with `sample_rate = batch_size / len(dataset)`,
+   which presumes Poisson subsampling, while training uses
+   `WeightedRandomSampler(replacement=True)`.
+3. That weighted sampler is what handles class imbalance, and it is mutually
+   exclusive with the Poisson subsampling the amplification argument needs.
+
+`opacus.layers.DPLSTM` + `PrivacyEngine` do work with this architecture — that
+was verified — so a conforming implementation is achievable, but it requires
+dropping weighted sampling and is a design change rather than a flag flip.
+
+The `Static DP-FedAvg` baseline in earlier revisions added `N(0, 0.5)` directly
+to model weights, uncalibrated to any budget. It is reported in the manuscript
+as `FedAvg + weight noise`, a perturbation-robustness reference, not a DP
+baseline.
+
 ## Relationship to the manuscript
 
 `results/paper_vs_run.md` records the audit of the originally submitted numbers
