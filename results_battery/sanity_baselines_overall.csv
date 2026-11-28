@@ -1,0 +1,6 @@
+method,rmse_site_mean,mae_site_mean,rmse_fold_sd
+cycle_only,291.3,234.7,43.8
+knn1,195.6,132.9,21.4
+knn1_leaky,23.5,12.9,1.4
+naive_mean,398.2,328.8,28.8
+ridge,168.8,125.6,17.8
