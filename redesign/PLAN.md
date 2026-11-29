@@ -23,8 +23,12 @@ federated learning, at the same training budget?
 - **H1** Full system has lower fleet replacement cost than FedAvg at matched budget.
 - **H2** Learned partner grouping recovers the known lab × stress grouping (ARI above a preset
   value) and lowers cost only where the known grouping does.
-- **H3** Replacing on the lower bound of a site-calibrated (conformal) RUL interval lowers cost
-  compared with replacing on the point prediction.
+- **H3** (revised after the pilot, 29 Nov 2026) A replacement margin set by cell-level
+  conformal risk control, calibrated per lab, (a) keeps the in-service failure rate of test
+  cells at or below α = 0.10 in each lab, and (b) has a fleet cost that differs from that of a
+  margin tuned to minimise cost on the same calibration cells (two-sided; no direction
+  assumed, because in the pilot the two were close). Replacing on the point prediction is
+  reported only as a reference: in the pilot it let about half the cells fail.
 - **H4** Benefit-aware participation saves communication without raising cost, and an operator
   with a different chemistry learns to stay out.
 
@@ -58,22 +62,39 @@ window split (the v1 protocol) 23.5, i.e. leakage inflates accuracy about 8×.
 
 | Agent | Decision | Compared with | Measured by |
 |---|---|---|---|
-| Operator: participation | join a round or not from its own validation trend; communication charged | always join; random 50 % | cost, rounds joined, bytes |
-| Orchestrator: partner grouping | group by update similarity, aggregate within groups | one global model; known grouping; random grouping | ARI, cost |
-| Maintenance planner | replace when the interval's lower bound reaches the lead time | point prediction; one fixed threshold | fleet cost vs oracle; coverage |
+| Operator: participation | join while the received group model keeps improving on its own validation cells; communication charged | always join; random 50 % | cost, rounds joined, bytes |
+| Orchestrator: partner grouping | after 3 global rounds, cluster mean-centred updates (silhouette ≥ 0.25), aggregate within groups | one global model; IFCA; known (lab) grouping; random grouping | ARI, cost |
+| Maintenance planner | replace when prediction minus a conformal margin reaches the lead time | cost-tuned margin; point prediction (reference) | fleet cost vs oracle; failure rate per lab |
 
 Personalisation is held fixed (same fine-tuning step for every federated method) and not studied.
 No differential privacy, no privacy claim beyond data locality.
 
 ## 5. Cost metric
 
-Replace at t_r for a cell with end of life T: cost = c_p + c_w (T − t_r) if t_r < T, else c_f.
-Mean cost per test cell relative to an oracle; c_f / c_p ∈ {5, 10, 20}. Also RUL RMSE/MAPE in
-cycles and interval coverage, per site and overall.
+The planner checks each cell after every cycle k. When ŷ_k − m_site ≤ τ it orders a
+replacement, which happens at t_r = k + τ (τ = lead time, 50 cycles). For a cell with end of
+life T: cost = c_p + c_p (T − t_r)/T if t_r < T, else c_f. Primary outcome: mean cost per
+test cell minus the oracle's (ordering at T − τ − 1), at c_f/c_p = 10; 5 and 20 reported.
+
+Margin m_site = g · T̄_site, where T̄_site is the mean end of life of the site's training cells.
+- **Conformal:** each calibration cell has a score s_c = min over k ≤ T − τ − 1 of
+  (ŷ_k − τ)/T̄_site, which is the smallest g that would have replaced that cell in time.
+  g is the ⌈(1 − α)(n + 1)⌉-th smallest s_c among the lab's n calibration cells. Then
+  P(a new cell fails) ≤ α if the normalised scores are exchangeable within the lab.
+  Calibration is per lab because a site has only 3–5 calibration cells (α = 0.1 needs at
+  least 9), and pooling both labs let HUST fail far above α in the pilot.
+- **Tuned:** g minimises mean cost on the same calibration cells, per lab.
+
+Secondary: RUL RMSE in cycles (overall and for RUL ≤ 300), failure rate per lab, rounds,
+bytes. Overall RMSE is not a proxy for cost: in the pilot it ranked methods differently.
 
 ## 6. Baselines and protocol
 
-Same total local epochs for every method. Baselines: local-only, centralised, FedAvg, IFCA,
+Same total local epochs for every method. Frozen from the pilot (`results_battery/pilot/`):
+E = 20 local epochs; every shared method spends 16 in its shared phase plus P = 4 of the
+same local fine-tuning (FedAvg 8 rounds × 2 epochs); window L = 30, training stride 2, Adam
+lr 1e-3 (fine-tune 3e-4), batch 256; τ = 50; α = 0.10. Inputs are scaled per site for every
+method, including centralised. Baselines: local-only, centralised, FedAvg, IFCA,
 FedAvg within the known grouping, MAFL-PdM v2 + one ablation per agent. Predictor: small 1D CNN on
 the seven shared per-cycle features (§3). It must beat ridge and 1-NN at every site group.
 
@@ -101,7 +122,9 @@ the seven shared per-cycle features (§3). It must beat ridge and 1-NN at every 
 
 1. Download MIT–Stanford–TRI and HUST data (needs approval); confirm licences and groupings; build
    the cell-level pipeline and leakage tests.
-2. Pilot on 2 seeds to fix budget, lead time, costs; commit the pre-registration.
+2. Pilot on 2 seeds to fix budget, lead time, costs (done 29 Nov 2026, pilot seeds 100–101,
+   no test cell loaded); implement and smoke-test the three agents (done, `battery/federated.py`);
+   commit the pre-registration (`PREREGISTRATION.md`, drafted 29 Nov 2026).
 3. Full runs; Tongji outsider runs last.
 4. Analysis, figures with real variable names only, manuscript.
 5. Venue once results are in.

@@ -1,0 +1,15 @@
+s100_local_only_E20: val RMSE (site mean) 133.4  rounds 0  117s
+s100_centralised_E20: val RMSE (site mean) 335.6  rounds 0  91s
+s100_fedavg_E20_e1: val RMSE (site mean) 121.7  rounds 16  76s
+s100_fedavg_E20_e2: val RMSE (site mean) 118.5  rounds 8  74s
+s100_fedavg_E20_e4: val RMSE (site mean) 116.7  rounds 4  75s
+s100_local_only_E40: val RMSE (site mean) 138.9  rounds 0  147s
+s100_centralised_E40: val RMSE (site mean) 392.5  rounds 0  144s
+s100_fedavg_E40_e1: val RMSE (site mean) 153.8  rounds 36  148s
+s100_fedavg_E40_e2: val RMSE (site mean) 138.6  rounds 18  146s
+s100_fedavg_E40_e4: val RMSE (site mean) 136.2  rounds 9  146s
+s100_local_only_E80: val RMSE (site mean) 150.4  rounds 0  293s
+s100_centralised_E80: val RMSE (site mean) 274.7  rounds 0  295s
+s100_fedavg_E80_e1: val RMSE (site mean) 159.0  rounds 76  297s
+s100_fedavg_E80_e2: val RMSE (site mean) 152.4  rounds 38  294s
+s100_fedavg_E80_e4: val RMSE (site mean) 135.3  rounds 19  294s

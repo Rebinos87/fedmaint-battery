@@ -29,5 +29,18 @@ def make_fold(cells, fold, k=5, seed=0, cal_frac=0.2):
     return out
 
 
+def inner_split(split, seed, val_frac=0.25):
+    """Split every site's training cells into fit (model training) and val (the operator
+    agent's own validation cells). Same rule in the pilot and the study."""
+    out = {}
+    for site, d in split.items():
+        tr = np.array(d["train"])
+        rng = np.random.default_rng(site_seed(seed + 7919, site))
+        tr = tr[rng.permutation(len(tr))]
+        n_val = max(1, int(round(val_frac * len(tr))))
+        out[site] = dict(fit=sorted(tr[n_val:]), val=sorted(tr[:n_val]), cal=d["cal"], test=d["test"])
+    return out
+
+
 def cells_in(split, part, sites=None):
     return sorted(c for s, d in split.items() if sites is None or s in sites for c in d[part])

@@ -14,3 +14,4 @@ paper/*.synctex.gz
 
 # Battery datasets (large, downloaded separately)
 data_battery/
+results_battery/pilot/*.parquet

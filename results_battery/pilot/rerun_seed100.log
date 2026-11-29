@@ -1,0 +1,8 @@
+s100_local_only_E12: val RMSE (site mean) 120.0  rounds 0  52s
+s100_centralised_E12: val RMSE (site mean) 218.1  rounds 0  65s
+s100_fedavg_E12_e1: val RMSE (site mean) 118.5  rounds 8  70s
+s100_fedavg_E12_e2: val RMSE (site mean) 119.9  rounds 4  63s
+s100_fedavg_E12_e4: val RMSE (site mean) 128.1  rounds 2  53s
+s100_centralised_E20: val RMSE (site mean) 222.0  rounds 0  80s
+s100_centralised_E40: val RMSE (site mean) 224.9  rounds 0  226s
+s100_centralised_E80: val RMSE (site mean) 210.9  rounds 0  442s
