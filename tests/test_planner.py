@@ -120,6 +120,24 @@ def test_tuned_margin_matches_brute_force():
     assert tuned_g(fr, 40, 10, tbar, grid) == pytest.approx(grid[int(np.argmin(brute))])
 
 
+def test_floored_margin_keeps_guarantee_and_is_never_below_conformal():
+    """v3: g = max(conformal, tuned) per lab, so g >= conformal and failure <= alpha (+ MC slack)
+    even when cost tuning alone would pick a riskier margin (low c_f)."""
+    from battery.planner import conformal_by_lab, floored_by_lab
+    rng = np.random.default_rng(7)
+    tau, alpha, fails, total = 50, 0.1, 0, 0
+    for _ in range(40):
+        cal, tbar = fake_fleet(rng, 30, sites=("mit_a", "mit_b"))
+        test, _ = fake_fleet(rng, 20, sites=("mit_a", "mit_b"))
+        tbar = {"mit_a": 1500.0, "mit_b": 1500.0}   # fake_fleet scale is 1500 for sites != "a"
+        gf = floored_by_lab(cal, tau, 2, tbar, alpha)   # low c_f: tuning wants a SMALL margin
+        gc = conformal_by_lab(cal, tau, tbar, alpha)
+        assert all(gf[s] >= gc[s] for s in tbar)
+        fc = fleet_cost(test.assign(z=apply_margin(test, gf, tbar)), "z", tau, 2)
+        fails += fc.failed.sum(); total += len(fc)
+    assert fails / total <= alpha + 0.02
+
+
 def test_seeds_are_stable_across_processes():
     import subprocess
     code = ("import sys; sys.path.insert(0, sys.argv[1]); from battery.methods import _seed; "

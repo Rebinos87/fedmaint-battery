@@ -43,6 +43,11 @@ def main(processed, out):
             rows.append(dict(seed=seed, fold=fold, **{k: float(np.mean(v)) for k, v in per.items()}))
             print(f"seed {seed} fold {fold} done", flush=True)
     base = pd.DataFrame(rows).groupby("seed").mean().drop(columns="fold")
+    os.makedirs(out, exist_ok=True)
+    if not os.path.exists(f"{out}/run_info.csv"):   # baselines only (v3 development)
+        base.to_csv(f"{out}/sanity_baselines_by_seed.csv")
+        print(base.mean().round(2).to_string())
+        return
 
     info = pd.read_csv(f"{out}/run_info.csv")
     cnn = info.groupby(["method", "seed"])[["rmse", "rmse_rul300"]].mean()

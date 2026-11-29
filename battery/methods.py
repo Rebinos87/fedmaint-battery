@@ -14,7 +14,7 @@ import zlib
 import numpy as np
 import torch
 
-from battery.model import CNN, average_states, clone_with, get_state, train_epochs
+from battery.model import make_model, average_states, clone_with, get_state, train_epochs
 
 LR, LR_FT = 1e-3, 3e-4
 
@@ -38,7 +38,7 @@ def local_only(data, E, P, seed, **_):
     for site in data:
         torch.manual_seed(_seed(seed, site, "init"))
         X, y, _ = data[site]["train"]
-        out[site] = train_epochs(CNN(X.shape[2]), X, y, E, LR, _seed(seed, site, "local"))
+        out[site] = train_epochs(make_model(X.shape[2]), X, y, E, LR, _seed(seed, site, "local"))
     return out, dict(rounds=0, bytes_up=0)
 
 
@@ -47,7 +47,7 @@ def centralised(data, E, P, seed, **_):
     X = np.concatenate([data[s]["train"][0] for s in data])
     y = np.concatenate([data[s]["train"][1] for s in data])
     torch.manual_seed(_seed(seed, "init"))
-    m = train_epochs(CNN(X.shape[2]), X, y, E - P, LR, _seed(seed, "central"))
+    m = train_epochs(make_model(X.shape[2]), X, y, E - P, LR, _seed(seed, "central"))
     return finetune_all({s: m for s in data}, data, P, seed), dict(rounds=0, bytes_up=0)
 
 
@@ -56,7 +56,7 @@ def fedavg(data, E, P, seed, local_epochs=2, **_):
     assert R * local_epochs == E - P, "E - P must be a multiple of local_epochs"
     torch.manual_seed(_seed(seed, "init"))
     nf = next(iter(data.values()))["train"][0].shape[2]
-    glob = CNN(nf)
+    glob = make_model(nf)
     state = get_state(glob)
     sent = 0
     psize = sum(v.numel() for v in state.values()) * 4

@@ -108,6 +108,15 @@ def tuned_by_lab(frame, tau, cf, tbar, grid=np.arange(0, 0.6001, 0.0025)):
     return {site: g_lab[lab_of(site)] for site in tbar}
 
 
+def floored_by_lab(frame, tau, cf, tbar, alpha, grid=np.arange(0, 0.6001, 0.0025)):
+    """v3 risk-floored cost tuning: g = max(g_conformal, g_tuned) per lab.
+    A cell fails iff g < s_c, so failure can only fall as g rises: P(failure) <= alpha is kept
+    from the conformal margin, and the cost tuning can only move g upwards from it."""
+    gc = conformal_by_lab(frame, tau, tbar, alpha)
+    gt = tuned_by_lab(frame, tau, cf, tbar, grid)
+    return {s: max(gc[s], gt[s]) for s in tbar}
+
+
 def apply_margin(frame, g, tbar):
     """Score column for the decision rule: yhat - g_site * Tbar_site (g scalar or {site: g})."""
     gs = frame.site.map(g) if isinstance(g, dict) else g

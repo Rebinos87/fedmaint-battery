@@ -37,7 +37,7 @@ from sklearn.cluster import AgglomerativeClustering
 from sklearn.metrics import adjusted_rand_score, silhouette_score
 
 from battery.methods import LR, _seed, finetune_all
-from battery.model import CNN, average_states, clone_with, get_state, predict, train_epochs
+from battery.model import make_model, average_states, clone_with, get_state, predict, train_epochs
 from battery.planner import lab_of
 
 WARMUP = 3
@@ -99,7 +99,7 @@ def federated(data, E, P, seed, local_epochs=2, grouping="global", participation
     sites = list(data)
     nf = data[sites[0]]["train"][0].shape[2]
     torch.manual_seed(_seed(seed, "init"))
-    base = CNN(nf)
+    base = make_model(nf)
     s0 = get_state(base)
     psize = sum(v.numel() for v in s0.values()) * 4
     n_labs = len({lab_of(s) for s in sites})
@@ -113,7 +113,7 @@ def federated(data, E, P, seed, local_epochs=2, grouping="global", participation
         states = []
         for k in range(K):
             torch.manual_seed(_seed(seed, "ifca_init", k))
-            states.append(get_state(CNN(nf)))
+            states.append(get_state(make_model(nf)))
         choice = {}
         for r in range(R):
             new, w = {k: [] for k in range(K)}, {k: [] for k in range(K)}

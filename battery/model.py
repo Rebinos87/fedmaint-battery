@@ -24,6 +24,30 @@ class CNN(nn.Module):
         return self.head(z).squeeze(-1)
 
 
+class Linear(nn.Module):
+    """v3 second predictor: linear map of the flattened, site-scaled window (ridge-like model
+    trained by the same federated engine, so every arm runs unchanged)."""
+
+    def __init__(self, n_features=7, L=30):
+        super().__init__()
+        self.fc = nn.Linear(n_features * L, 1)
+
+    def forward(self, x):                     # x: (B, L, F)
+        return self.fc(x.flatten(1)).squeeze(-1)
+
+
+# Predictor used by every method; set once per process by battery/study.py (settings "model").
+CONFIG = dict(model="cnn", L=30, lr_scale=1.0)
+
+
+def make_model(n_features):
+    if CONFIG["model"] == "cnn":
+        return CNN(n_features)
+    if CONFIG["model"] == "linear":
+        return Linear(n_features, CONFIG["L"])
+    raise ValueError(CONFIG["model"])
+
+
 def n_params(model):
     return sum(p.numel() for p in model.parameters())
 
@@ -35,7 +59,7 @@ def train_epochs(model, X, y, epochs, lr, seed, batch=256):
     g = torch.Generator().manual_seed(int(seed))
     Xt = torch.as_tensor(X, dtype=torch.float32)
     yt = torch.as_tensor(y / Y_SCALE, dtype=torch.float32)
-    opt = torch.optim.Adam(model.parameters(), lr=lr)
+    opt = torch.optim.Adam(model.parameters(), lr=lr * CONFIG["lr_scale"])
     model.train()
     for _ in range(epochs):
         perm = torch.randperm(len(yt), generator=g)

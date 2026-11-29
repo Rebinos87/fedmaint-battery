@@ -46,6 +46,67 @@ def cycle_features(t_min, i_amp, v, q_dis_ah, i_thr=0.02):
     return out
 
 
+# --- discharge-curve features (v3) -------------------------------------------------------
+# Q(V): discharged capacity, normalised by nominal capacity, as a function of voltage, on a
+# fixed grid per chemistry set from the manufacturer's voltage window (not from data).
+N_GRID = 50
+V_GRID = {"lfp": (2.05, 3.50),        # A123 APR18650M1A window 2.0-3.6 V
+          "nmc_nca": (2.75, 4.10)}    # Tongji NCA / NCM 18650, discharge window ~2.65-4.2 V
+REF_CYCLE = 10          # Severson et al. 2019 use Q_100(V) - Q_10(V)
+DQ_FEATURES = ["dq_logvar", "dq_min", "dq_mean"]
+QV_COLS = [f"qv{j}" for j in range(N_GRID)]
+
+
+def grid(chem):
+    lo, hi = V_GRID[chem]
+    return np.linspace(lo, hi, N_GRID)
+
+
+def discharge_qv(t_min, i_amp, v, q_nom, vgrid, i_thr=0.02):
+    """Normalised discharged capacity at each voltage of `vgrid` during one cycle's discharge.
+    NaN if the cycle has no usable discharge."""
+    t = np.asarray(t_min, float)
+    i = np.asarray(i_amp, float)
+    v = np.asarray(v, float)
+    n = min(len(t), len(i), len(v))
+    t, i, v = t[:n], i[:n], v[:n]
+    out = np.full(len(vgrid), np.nan)
+    if n < 5:
+        return out
+    dt = np.clip(np.diff(t), 0.0, 5.0)
+    im = 0.5 * (i[1:] + i[:-1])
+    dis = im < -i_thr
+    if dis.sum() < 10:
+        return out
+    q = np.cumsum(-im[dis] * dt[dis]) / 60.0 / q_nom
+    vd = np.minimum.accumulate(v[1:][dis])          # voltage falls during discharge
+    # np.interp needs increasing x: use -V; outside the measured range Q is clamped
+    return np.interp(-vgrid, -vd, q)
+
+
+def dq_features(qv, cell_ids, cycles):
+    """qv: (n, N_GRID) array of Q(V) per row; rows of one cell sorted by cycle.
+    Returns (n, 3) with the reference curve = first cycle >= REF_CYCLE with a valid curve.
+    Rows before the reference cycle get NaN (no future data is used)."""
+    qv = np.asarray(qv, float)
+    out = np.full((len(qv), 3), np.nan)
+    cell_ids, cycles = np.asarray(cell_ids), np.asarray(cycles)
+    for c in np.unique(cell_ids):
+        idx = np.where(cell_ids == c)[0]
+        idx = idx[np.argsort(cycles[idx], kind="stable")]
+        ok = (cycles[idx] >= REF_CYCLE) & np.isfinite(qv[idx]).all(1)
+        if not ok.any():
+            continue
+        r = idx[np.argmax(ok)]
+        d = qv[idx] - qv[r]
+        after = cycles[idx] >= cycles[r]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            out[idx[after], 0] = np.log10(np.var(d[after], axis=1) + 1e-10)
+        out[idx[after], 1] = d[after].min(1)
+        out[idx[after], 2] = d[after].mean(1)
+    return out
+
+
 def end_of_life(cycles, q_dis, win=5):
     """First cycle whose rolling-median capacity is below EOL_AH; None if never reached."""
     q = np.asarray(q_dis, float)

@@ -22,11 +22,15 @@ import pandas as pd
 import torch
 
 from battery.federated import SHARED_ONLY, all_methods
-from battery.model import predict
+from battery.model import CONFIG, predict
+from battery.features import DQ_FEATURES
 from battery.splits import inner_split, make_fold
 from battery.windows import Scaler, make_windows
 
-SETTINGS = dict(E=20, P=4, local_epochs=2, L=30, train_stride=2, k_folds=5, val_frac=0.25)
+SETTINGS = dict(E=20, P=4, local_epochs=2, L=30, train_stride=2, k_folds=5, val_frac=0.25,
+                model="cnn", features="v2", lr_scale=1.0)
+# v3 predictors: model "cnn" (features "v2": the 7 per-cycle features) or "linear" (features
+# "v3": + the 3 discharge-curve features); lr_scale multiplies both learning rates.
 STUDY_METHODS = ["local_only", "centralised", "fedavg", "ifca", "known_group", "random_group",
                  "learned_group", "participation_only", "mafl", "mafl_random_join"]
 
@@ -57,11 +61,14 @@ def main():
     ap.add_argument("--settings", default=None, help="JSON overriding SETTINGS (tests only)")
     a = ap.parse_args()
     st = dict(SETTINGS, **(json.loads(a.settings) if a.settings else {}))
-    assert all(0 <= s < 100 for s in a.seeds), "study seeds are 0-99; pilot seeds are >= 100"
+    assert all(0 <= s < 100 or 200 <= s < 300 for s in a.seeds), "study seeds: v2 0-99, v3 200-299; pilot seeds 100-199"
     torch.set_num_threads(a.threads)
     os.makedirs(a.runs, exist_ok=True)
     cyc = pd.read_parquet(f"{a.processed}/cycles.parquet")
     cells = pd.read_csv(f"{a.processed}/cells.csv")
+    if st["features"] == "v2":
+        cyc = cyc.drop(columns=[c for c in DQ_FEATURES if c in cyc])
+    CONFIG.update(model=st["model"], L=st["L"], lr_scale=st["lr_scale"])
 
     i, n = a.shard
     mine = [j for k, j in enumerate(jobs(a.seeds, a.folds, a.methods)) if k % n == i]
@@ -89,6 +96,7 @@ def main():
         for c in ("site", "part", "cell"):
             pr[c] = pr[c].astype("category")
         meta = dict(seed=seed, fold=fold, method=name, seconds=round(time.time() - t0, 1),
+                    model=st["model"], features=st["features"], lr_scale=st["lr_scale"],
                     tbar={s: float(cells.set_index("cell").eol[d["fit"]].mean()) for s, d in sp.items()},
                     **{k: v for k, v in info.items() if k in ("rounds", "bytes_up", "bytes_down", "ari", "silhouette")},
                     groups=info.get("groups"), joined=info.get("joined"),

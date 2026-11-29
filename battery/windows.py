@@ -8,7 +8,12 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from battery.features import FEATURES
+from battery.features import DQ_FEATURES, FEATURES
+
+
+def feature_cols(cycles):
+    """v2 features, plus the v3 discharge-curve features when the processed data has them."""
+    return FEATURES + [f for f in DQ_FEATURES if f in cycles.columns]
 
 
 @dataclass
@@ -18,7 +23,7 @@ class Scaler:
 
     @classmethod
     def fit(cls, cycles: pd.DataFrame, train_cells):
-        x = cycles.loc[cycles.cell.isin(train_cells), FEATURES].to_numpy(float)
+        x = cycles.loc[cycles.cell.isin(train_cells), feature_cols(cycles)].to_numpy(float)
         assert len(x), "scaler fitted on no rows"
         return cls(x.mean(0), x.std(0) + 1e-8)
 
@@ -29,9 +34,10 @@ class Scaler:
 def make_windows(cycles, cell_ids, L, stride=1, scaler=None):
     """Returns X (n, L, F), y (n,), meta DataFrame [cell, cycle] of the window end."""
     xs, ys, metas = [], [], []
+    cols = feature_cols(cycles)
     sub = cycles[cycles.cell.isin(cell_ids)].sort_values(["cell", "cycle"])
     for cell, g in sub.groupby("cell", sort=True):
-        f = g[FEATURES].to_numpy(float)
+        f = g[cols].to_numpy(float)
         if scaler is not None:
             f = scaler.transform(f)
         n = len(g)
@@ -43,7 +49,7 @@ def make_windows(cycles, cell_ids, L, stride=1, scaler=None):
         ys.append(g.rul.to_numpy(float)[ends])
         metas.append(pd.DataFrame({"cell": cell, "cycle": g.cycle.to_numpy()[ends]}))
     if not xs:
-        return np.zeros((0, L, len(FEATURES))), np.zeros(0), pd.DataFrame(columns=["cell", "cycle"])
+        return np.zeros((0, L, len(cols))), np.zeros(0), pd.DataFrame(columns=["cell", "cycle"])
     return np.concatenate(xs), np.concatenate(ys), pd.concat(metas, ignore_index=True)
 
 
