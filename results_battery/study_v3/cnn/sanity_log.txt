@@ -1,0 +1,166 @@
+﻿python : C:\Anaconda\Lib\site-packages\joblib\externals\loky\backend\context.py:136: UserWarning: Could not find the 
+number of physical cores for the following reason:
+At line:1 char:344
++ ... \mafl-pdm"; python -I battery\sanity_v3.py data_battery\processed_v3f ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Anaconda\Lib...llowing reason::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WinError 2] The system cannot find the file specified
+Returning the number of logical cores instead. You can silence this warning by setting LOKY_MAX_CPU_COUNT to the 
+number of cores you want to use.
+  warnings.warn(
+  File "C:\Anaconda\Lib\site-packages\joblib\externals\loky\backend\context.py", line 257, in _count_physical_cores
+    cpu_info = subprocess.run(
+        "wmic CPU Get NumberOfCores /Format:csv".split(),
+        capture_output=True,
+        text=True,
+    )
+  File "C:\Anaconda\Lib\subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Anaconda\Lib\subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Anaconda\Lib\subprocess.py", line 1554, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+seed 200 fold 0 done
+seed 200 fold 1 done
+seed 200 fold 2 done
+seed 200 fold 3 done
+seed 200 fold 4 done
+seed 201 fold 0 done
+seed 201 fold 1 done
+seed 201 fold 2 done
+seed 201 fold 3 done
+seed 201 fold 4 done
+seed 202 fold 0 done
+seed 202 fold 1 done
+seed 202 fold 2 done
+seed 202 fold 3 done
+seed 202 fold 4 done
+seed 203 fold 0 done
+seed 203 fold 1 done
+seed 203 fold 2 done
+seed 203 fold 3 done
+seed 203 fold 4 done
+seed 204 fold 0 done
+seed 204 fold 1 done
+seed 204 fold 2 done
+seed 204 fold 3 done
+seed 204 fold 4 done
+seed 205 fold 0 done
+seed 205 fold 1 done
+seed 205 fold 2 done
+seed 205 fold 3 done
+seed 205 fold 4 done
+seed 206 fold 0 done
+seed 206 fold 1 done
+seed 206 fold 2 done
+seed 206 fold 3 done
+seed 206 fold 4 done
+seed 207 fold 0 done
+seed 207 fold 1 done
+seed 207 fold 2 done
+seed 207 fold 3 done
+seed 207 fold 4 done
+seed 208 fold 0 done
+seed 208 fold 1 done
+seed 208 fold 2 done
+seed 208 fold 3 done
+seed 208 fold 4 done
+seed 209 fold 0 done
+seed 209 fold 1 done
+seed 209 fold 2 done
+seed 209 fold 3 done
+seed 209 fold 4 done
+seed 210 fold 0 done
+seed 210 fold 1 done
+seed 210 fold 2 done
+seed 210 fold 3 done
+seed 210 fold 4 done
+seed 211 fold 0 done
+seed 211 fold 1 done
+seed 211 fold 2 done
+seed 211 fold 3 done
+seed 211 fold 4 done
+seed 212 fold 0 done
+seed 212 fold 1 done
+seed 212 fold 2 done
+seed 212 fold 3 done
+seed 212 fold 4 done
+seed 213 fold 0 done
+seed 213 fold 1 done
+seed 213 fold 2 done
+seed 213 fold 3 done
+seed 213 fold 4 done
+seed 214 fold 0 done
+seed 214 fold 1 done
+seed 214 fold 2 done
+seed 214 fold 3 done
+seed 214 fold 4 done
+seed 215 fold 0 done
+seed 215 fold 1 done
+seed 215 fold 2 done
+seed 215 fold 3 done
+seed 215 fold 4 done
+seed 216 fold 0 done
+seed 216 fold 1 done
+seed 216 fold 2 done
+seed 216 fold 3 done
+seed 216 fold 4 done
+seed 217 fold 0 done
+seed 217 fold 1 done
+seed 217 fold 2 done
+seed 217 fold 3 done
+seed 217 fold 4 done
+seed 218 fold 0 done
+seed 218 fold 1 done
+seed 218 fold 2 done
+seed 218 fold 3 done
+seed 218 fold 4 done
+seed 219 fold 0 done
+seed 219 fold 1 done
+seed 219 fold 2 done
+seed 219 fold 3 done
+seed 219 fold 4 done
+            method baseline  cnn_rmse  base_rmse   diff  ci_lo  ci_hi    p  n
+       centralised    ridge    103.11      48.59  54.52  46.41  62.64 0.00 10
+       centralised ridge_dq    103.11      48.88  54.23  45.31  63.15 0.00 10
+       centralised     knn1    103.11      54.94  48.17  39.96  56.37 0.00 10
+            fedavg    ridge    108.59      48.90  59.69  55.84  63.53 0.00 20
+            fedavg ridge_dq    108.59      50.01  58.58  54.76  62.40 0.00 20
+            fedavg     knn1    108.59      55.48  53.12  49.41  56.82 0.00 20
+              ifca    ridge     46.43      48.90  -2.47  -3.70  -1.25 0.00 20
+              ifca ridge_dq     46.43      50.01  -3.58  -5.24  -1.92 0.00 20
+              ifca     knn1     46.43      55.48  -9.05 -10.20  -7.89 0.00 20
+       known_group    ridge     46.18      48.90  -2.73  -4.15  -1.30 0.00 20
+       known_group ridge_dq     46.18      50.01  -3.83  -5.58  -2.09 0.00 20
+       known_group     knn1     46.18      55.48  -9.30 -10.41  -8.18 0.00 20
+     learned_group    ridge     46.81      48.90  -2.10  -3.60  -0.59 0.01 20
+     learned_group ridge_dq     46.81      50.01  -3.20  -4.82  -1.59 0.00 20
+     learned_group     knn1     46.81      55.48  -8.67 -10.05  -7.29 0.00 20
+        local_only    ridge     45.54      48.59  -3.05  -6.11   0.01 0.05 10
+        local_only ridge_dq     45.54      48.88  -3.34  -7.19   0.51 0.08 10
+        local_only     knn1     45.54      54.94  -9.40 -11.51  -7.30 0.00 10
+              mafl    ridge     44.81      48.90  -4.09  -5.62  -2.57 0.00 20
+              mafl ridge_dq     44.81      50.01  -5.20  -6.68  -3.73 0.00 20
+              mafl     knn1     44.81      55.48 -10.67 -11.95  -9.38 0.00 20
+participation_only    ridge     55.16      48.59   6.58  -1.26  14.41 0.09 10
+participation_only ridge_dq     55.16      48.88   6.28  -2.23  14.80 0.13 10
+participation_only     knn1     55.16      54.94   0.22  -7.05   7.49 0.95 10

@@ -1,0 +1,9 @@
+method,5,10,20
+centralised,0.546,0.841,1.442
+fedavg,0.583,0.796,1.217
+ifca,0.387,0.604,1.043
+known_group,0.372,0.58,0.987
+learned_group,0.397,0.605,0.996
+local_only,0.383,0.642,1.146
+mafl,0.383,0.619,1.088
+participation_only,0.46,0.728,1.251

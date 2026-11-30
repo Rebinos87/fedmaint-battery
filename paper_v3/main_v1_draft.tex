@@ -1,0 +1,340 @@
+\documentclass[11pt]{article}
+% Journal-neutral draft; move to the target journal's template once the venue is chosen.
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{Which Agent Decisions Matter? A Pre-Registered Study of\\
+Multi-Agent Federated Maintenance for Industrial Battery Fleets}
+\author{[Authors and affiliations]}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Industrial IoT systems increasingly let software agents decide how battery fleets owned by
+different companies learn together and when each cell is replaced. When these decisions are
+wrong, cells either fail in service or are discarded with useful life left, and it is rarely
+tested which decision actually drives the cost. We study a multi-agent system with three kinds
+of agent: an operator agent per fleet that decides whether to share its model update, an
+orchestrator agent that decides which fleets learn together, and a maintenance agent that
+decides when each cell is replaced. We fixed the design, hypotheses and analysis on two public
+datasets, registered them, and then tested them once on 133 cells from two sources never used
+during design, one of a different battery chemistry. Choosing who learns with whom lowered
+fleet cost compared with training one shared model, because sharing across chemistries made
+predictions about twice as wrong. A maintenance agent that tunes its safety margin to costs,
+but never below a margin with a failure guarantee, lowered cost further and kept failures
+below the target rate. Letting operators skip rounds saved about a quarter of the uploads, but
+we could not show that it costs nothing. The decision of when to replace a cell moved cost far
+more than any choice of learning method. These results suggest that, in such systems, effort
+is best spent on the maintenance and coordination agents.
+\end{abstract}
+
+\section{Introduction}
+
+Fleets of lithium-ion cells in vehicles, storage plants and machines are owned and operated by
+different organisations. In an industrial Internet of Things (IIoT) setting, each fleet streams
+its cycling data to its own edge system, and a remaining-useful-life (RUL) model tells the
+operator when to replace each cell. Fleets rarely hold enough run-to-failure data to train such
+a model alone, and they rarely may share raw data, so federated learning is a natural way to
+learn together~\cite{boobalan2022,wong2024,arunan2024}. Multi-agent systems (MAS) are a natural
+way to organise such a system: autonomous software agents act for each fleet and for the
+federation, each on its own local information~\cite{pulikottil2023,reinpold2025}.
+
+Agents in such a system face three decisions. \emph{Participation:} should a fleet join a
+training round and upload its update, or train alone? \emph{Coordination:} which fleets should
+learn together, given that fleets of different chemistry or usage may hurt each other's
+models~\cite{ye2023,tan2023}? \emph{Maintenance:} when should a cell be replaced, given an
+imperfect prediction, a lead time, and a failure that costs far more than an early
+replacement~\cite{lee2023,mitici2023}? Each decision has been studied in isolation: client
+selection~\cite{khajehali2023,wong2024}, clustered federated learning~\cite{ghosh2022,long2023},
+and maintenance planning with uncertain RUL~\cite{lee2023,mitici2023,javanmardi2023}. What is
+missing is evidence on which of these agent decisions matters for the quantity an operator
+pays for, the cost of replacements and failures across the fleet, and whether the answer holds
+on fleets that were not used to design the system.
+
+This paper answers that question with a confirmatory study. We built the system and all
+hypotheses on two public datasets of one cell type, registered the design, and then ran it once
+on 133 cells from two sources never used during design, one of them a different chemistry. The
+contributions are:
+\begin{enumerate}
+  \item A three-agent architecture for federated battery maintenance in IIoT, in which each
+        agent's decision can be switched off, so that its effect on fleet cost can be measured.
+  \item A maintenance agent whose safety margin is tuned to costs but never falls below a
+        margin with a distribution-free failure guarantee.
+  \item Pre-registered evidence, on unseen fleets, of which decisions matter: maintenance most,
+        coordination second, participation not measurably.
+\end{enumerate}
+A first study on one cell type (motivating study, Section~\ref{sec:design}) found no benefit from
+the agents. We report it rather than hide it, because it motivated the design tested here.
+
+\section{Related work}
+
+\paragraph{Agents in IIoT.} Agent-based manufacturing uses autonomous software agents to
+decentralise decisions on the shop floor and at the edge~\cite{pulikottil2023}, and agents are
+increasingly combined with digital twins of industrial assets~\cite{reinpold2025}.
+Multi-agent reinforcement learning has been used to schedule maintenance of parallel
+machines~\cite{ruizrodriguez2022}. These works rarely ask which agent decision drives the
+outcome, which is the question here.
+
+\paragraph{Federated prognostics.} Federated learning has been applied to IIoT in
+general~\cite{boobalan2022}, to machine RUL with edge--cloud collaboration~\cite{guo2023}, to
+heterogeneous edge devices~\cite{arunan2024}, and to battery state-of-health forecasting with a
+client selection strategy~\cite{wong2024}. Data-driven battery RUL prediction is reviewed
+in~\cite{li2023}. Heterogeneous clients are the main difficulty~\cite{ye2023}; personalised
+and clustered federated learning address it by giving different clients different
+models~\cite{tan2023,ghosh2022,long2023}. Most studies report prediction error only, on the data
+used to design the method.
+
+\paragraph{Decisions from prognostics.} Maintenance planning from probabilistic RUL lowers cost
+compared with acting on point predictions~\cite{lee2023,mitici2023}. Conformal prediction gives
+distribution-free intervals for RUL~\cite{javanmardi2023,angelopoulos2023}, and conformal risk
+control bounds the expected value of a monotone loss~\cite{angelopoulos2024}. We use the
+latter to bound the failure rate of a replacement rule.
+
+\section{System}
+\label{sec:system}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small, node distance=6mm and 10mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=4pt},
+  agent/.style={box, fill=blue!7},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[agent] (orch) {\textbf{Orchestrator agent} (aggregator)\\ who learns with whom};
+\node[agent, below left=10mm and -12mm of orch] (op1) {\textbf{Operator agent}, fleet 1\\ join this round?};
+\node[agent, below right=10mm and -12mm of orch] (op2) {\textbf{Operator agent}, fleet $n$\\ join this round?};
+\node[box, below=6mm of op1] (d1) {per-cycle features\\ \texttt{q\_dis}, \texttt{q\_chg}, \texttt{ce}, \texttt{t\_chg},\\ \texttt{t\_dis}, \texttt{v\_chg\_mean}, \texttt{v\_dis\_mean}};
+\node[box, below=6mm of op2] (d2) {per-cycle features\\ (same seven)};
+\node[agent, below=6mm of d1] (m1) {\textbf{Maintenance agent}\\ replace when $\hat y_k - m \le \tau$};
+\node[agent, below=6mm of d2] (m2) {\textbf{Maintenance agent}\\ replace when $\hat y_k - m \le \tau$};
+\node at ($(op1)!0.5!(op2)$) {$\cdots$};
+\draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick] (op1.north) -- node[left, font=\scriptsize, align=right] {update /\\ group model} (orch.south west);
+\draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick] (orch.south east) -- node[right, font=\scriptsize, align=left] {update /\\ group model} (op2.north);
+\draw[arr] (d1) -- (op1); \draw[arr] (d2) -- (op2);
+\draw[arr] (op1.west) to[bend right=30] node[left, font=\scriptsize] {RUL model} (m1.west);
+\draw[arr] (op2.east) to[bend left=30] node[right, font=\scriptsize] {RUL model} (m2.east);
+\end{tikzpicture}
+\caption{The three agents. Each fleet (site) keeps its data. Its operator agent decides
+whether to upload a model update in a round; the orchestrator agent groups fleets whose
+updates are similar and averages within groups; each organisation's maintenance agent turns
+the predicted RUL $\hat y_k$ into replacement orders with margin $m$ and lead time $\tau$.
+Feature names are the variables used in the code.}
+\label{fig:arch}
+\end{figure}
+
+Figure~\ref{fig:arch} shows the system. A \emph{fleet} (site) is a group of cells of one
+organisation under similar conditions. Following~\cite{pulikottil2023}, an agent here is a
+software component that acts autonomously for one party, on that party's own information,
+towards its own objective. The three agents are simple, fixed rules; they do not learn
+strategies or negotiate, and we make no claim beyond what these rules do.
+
+\paragraph{Predictor.} Every fleet uses the same one-dimensional convolutional network: three
+convolution layers (32 channels) over the last $L=30$ cycles of seven per-cycle features
+(Fig.~\ref{fig:arch}), followed by a two-layer head that outputs the RUL in cycles. Features
+are scaled per fleet on its training cells. Every arm has the same budget of 20 local epochs
+per fleet: 16 shared (8 rounds of 2 epochs) and 4 for fine-tuning on the fleet's own data.
+
+\paragraph{Operator agent (participation).} After three warm-up rounds, a fleet's agent checks
+the group model it receives on its own validation cells. It joins the round (trains the group
+model and uploads) if that loss is no worse than in the previous round; otherwise it trains its
+own model without uploading.
+
+\paragraph{Orchestrator agent (coordination).} After the warm-up rounds, the orchestrator
+clusters fleets by the cosine similarity of their accumulated updates (mean update removed;
+average-linkage clustering, $2\le k\le 4$ chosen by silhouette, a single group kept unless the
+best silhouette is at least 0.25). It then averages only within groups. It never sees data,
+labels or chemistry metadata.
+
+\paragraph{Maintenance agent.} After every cycle $k$, the agent orders a replacement when
+$\hat y_k - m \le \tau$; the cell is replaced at $t_r = k+\tau$. For a cell with end of life
+$T$, the cost is $1 + (T-t_r)/T$ if $t_r < T$ (the replacement plus the share of life wasted)
+and $c_f$ otherwise (failure in service). Regret is this cost minus that of an oracle that
+knows $T$. The margin is $m = g\,\bar T$, where $\bar T$ is the fleet's mean training life.
+Each organisation sets $g$ on its own calibration cells, which no model trains on:
+\begin{itemize}
+  \item \emph{conformal}: the smallest $g$ that keeps the failure rate of a new cell at most
+        $\alpha=0.10$ (split conformal risk control~\cite{angelopoulos2024});
+  \item \emph{cost-tuned}: the $g$ with the lowest mean cost on the calibration cells (no
+        guarantee);
+  \item \emph{risk-floored} (ours): $g=\max(g_\text{conformal}, g_\text{tuned})$.
+\end{itemize}
+A cell fails only if $g$ is below a cell-specific threshold, so raising $g$ can only lower
+failures. The risk-floored margin therefore keeps the conformal guarantee, and tuning can only
+move it towards lower cost.
+
+\section{Study design}
+\label{sec:design}
+
+\paragraph{Pre-registration.} A motivating study on the development data (below) found that
+the agents did not lower cost compared with FedAvg and that a cost-tuned margin beat the
+conformal one. All changes for the present study were made on the development data. The design,
+hypotheses, analysis code and tests were then committed to version control before any
+confirmatory run; the confirmation cells had not been used to fit or evaluate any model. The
+analysis was run once, as registered. Analyses added after seeing the results are labelled
+exploratory.
+
+\paragraph{Data.} Table~\ref{tab:data} lists the four public datasets. Development data are 201
+A123 LFP cells from two labs~\cite{severson2019,ma2022}. Confirmation data are 45 cells from a
+later batch of the first lab~\cite{attia2020} and 88 NCA and NCM cells from a third
+lab~\cite{zhu2022}. Fleets are defined by batch and charging stress (LFP) or by chemistry and
+temperature (Tongji). End of life is reached at 80\,\% of nominal capacity (the published cycle
+life for LFP; for Tongji, the first cycle whose 5-cycle rolling median falls below it); Tongji
+cells whose record stops earlier, or that reach it within 100 cycles, are excluded.
+
+\begin{table}[t]
+\centering
+\caption{Datasets. All are public under CC BY licences.}
+\label{tab:data}
+\small
+\begin{tabular}{llrrr}
+\toprule
+Source & Role & Cells & Fleets & Median life (cycles) \\
+\midrule
+MIT--Stanford--TRI~\cite{severson2019}, LFP & development & 124 & 6 & 737 \\
+HUST~\cite{ma2022}, LFP & development & 77 & 3 & 1876 \\
+Attia et al.~\cite{attia2020}, LFP & confirmation & 45 & 2 & 774 \\
+Tongji~\cite{zhu2022}, NCA / NCM / NCM+NCA & confirmation & 88 & 5 & 368 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Splits and arms.} Cells, never cycles, are split: 20 seeds $\times$ 5 folds
+stratified by fleet, so that every seed tests every cell once; the remaining cells are split
+into fit, validation and calibration cells. We compare eight arms that differ only in the
+agent decisions: one shared model (FedAvg); centralised training on pooled data; local training
+only; the operator agent only; the orchestrator agent only; all agents (MAFL); IFCA~\cite{ghosh2022},
+in which each fleet picks the best of three models every round; and an oracle that groups
+fleets by their true lab. The core five arms use 20 seeds; local, centralised and operator-only
+use 10. In total, 650 runs.
+
+\paragraph{Hypotheses.} The unit of analysis is a seed; the primary outcome is the mean regret
+over confirmation test cells with the risk-floored margin at $c_f=10$, $\tau=50$. Four
+hypotheses form one family with Holm correction at 0.05 (Table~\ref{tab:hyp}). Two more are
+reported without correction: a failure criterion (P2), and a secondary non-inferiority test for
+the operator agent (M2), which had about 40\,\% power by design. As a sanity check, the CNN is
+compared with ridge regression and 1-nearest-neighbour on the same splits.
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\caption{Pre-registered hypotheses on the 133 confirmation cells (20 seeds; risk-floored
+margin, $c_f=10$, $\tau=50$). Differences are in regret per cell; negative favours the first
+arm. CI: 95\,\% confidence interval over seeds.}
+\label{tab:hyp}
+\small
+\begin{tabular}{p{6.4cm}rrl}
+\toprule
+Hypothesis & Estimate [95\,\% CI] & $p$ (Holm) & Result \\
+\midrule
+P1: risk-floored beats conformal margin (all agents) & $-0.040$ [$-0.074$, $-0.007$] & 0.011 & supported \\
+G1: orchestrator's groups match the labs (ARI $>0.5$) & 0.545 [0.520, 0.570] & 0.002 & supported \\
+G2: orchestrator beats FedAvg on Tongji cells & $-0.265$ [$-0.378$, $-0.152$] & $<0.001$ & supported \\
+M1: all agents beat FedAvg & $-0.177$ [$-0.303$, $-0.051$] & 0.008 & supported \\
+\midrule
+P2: failure rate $\le 0.10$ per source (all agents) & Attia 0.008, Tongji 0.066 & -- & met \\
+M2: operator agent costs $<0.05$ (non-inferiority) & $+0.015$ [$-0.125$, $+0.154$] & 0.30 & not shown \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Confirmatory tests.} All four hypotheses in the Holm family are supported and the
+failure criterion is met (Table~\ref{tab:hyp}). The operator agent cut uploads by 24\,\% (4.5
+vs 5.9\,MB per run), but its non-inferiority on cost was not shown: the interval is too wide to
+rule out a loss.
+
+\paragraph{The maintenance decision moves cost the most.} Figure~\ref{fig:decision} shows mean
+regret on the confirmation cells for every arm and every margin. Acting on the point prediction
+gives a regret of 4.0--5.0 for every arm, because about half of the cells fail. The conformal
+or risk-floored margin brings it to 0.6--1.0. The choice of learning arm spans 0.58 (oracle
+grouping) to 0.84 (centralised) with the risk-floored margin. The cost-tuned margin alone is
+risky: with FedAvg it failed on 17\,\% of cells and its regret (1.79) was twice the conformal
+one; the floor prevents this (4\,\% failures).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig2_decision_vs_method.pdf}
+\caption{Mean regret per confirmation cell for each arm (rows) and margin (markers), $c_f=10$,
+$\tau=50$, averaged over seeds. Grey bars span the margins of one arm.}
+\label{fig:decision}
+\end{figure}
+
+\paragraph{Coordination matters where chemistries differ.} Training one model across
+chemistries harmed prediction: on the confirmation cells, FedAvg and centralised training had
+an RMSE of 109 and 103 cycles, while every grouped arm and local training had 45--47. The
+orchestrator removed this harm without chemistry metadata, although its groups only partly
+match the labs (ARI 0.55). Its cost was close to that of oracle grouping (0.60 vs 0.58) and
+equal to IFCA (0.60). Adding the operator agent did not lower cost further (0.62).
+
+\paragraph{Sanity check.} With the same splits, ridge regression reached 48.9 cycles RMSE and
+1-nearest-neighbour 55.5 on the confirmation cells. Every grouped CNN arm beat ridge, by 2--4
+cycles (all $p<0.01$), and FedAvg and centralised training lost to ridge by more than 50
+cycles. On the development cells the margin over ridge was similarly small.
+
+\paragraph{Exploratory: when does federation help?} Figure~\ref{fig:source} splits regret by
+source. On the Attia cells, which have siblings in the development lab, grouped federation
+lowered regret compared with local training (all agents: $-0.21$ [$-0.38$, $-0.03$], 10 seeds).
+On the Tongji cells, whose chemistry is new, grouped arms only matched local training, while
+FedAvg was worse than local ($+0.33$ [$0.11$, $0.54$]). Federation thus helped fleets that
+had partners of the same chemistry, and grouping mainly prevented harm to those that did not.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig3_regret_by_source.pdf}
+\caption{Exploratory: regret per cell by confirmation source with the risk-floored margin
+($c_f=10$, $\tau=50$); mean and 95\,\% CI over seeds (10 for local training, 20 otherwise).}
+\label{fig:source}
+\end{figure}
+
+\paragraph{Exploratory: lead time.} The risk-floored margin beat the conformal one at every lead
+time tested ($\tau=25$, 50, 100; differences $-0.04$ to $-0.05$). The advantage of grouping over
+FedAvg held at $\tau=25$ (0.60--0.62 vs 0.85) but disappeared at $\tau=100$ (0.77--0.85 vs 0.80). With
+a long lead time relative to cell life (median Tongji life is 368 cycles), the replacement must
+be ordered so early that better predictions no longer change the decision.
+
+\section{Discussion}
+
+\paragraph{Which agent decisions matter.} The ranking is consistent across our analyses: the
+maintenance agent's margin moves fleet cost by a factor of five or more, the orchestrator's
+grouping by about a quarter, and the operator's participation not measurably. For designers of
+multi-agent IIoT maintenance systems, this suggests investing first in a calibrated maintenance
+decision, then in coordination when fleets differ, and treating participation as a
+communication saving to be justified separately.
+
+\paragraph{Practical guidance.} If operators can share chemistry metadata, grouping by it is
+the simplest choice and was best here. If they cannot, for example because fleets belong to
+competing companies, the orchestrator recovers most of the benefit from model updates alone.
+The risk-floored margin costs nothing to adopt and keeps a failure guarantee.
+
+\paragraph{Limitations.} The fleets are laboratory test batches, not vehicles in the field.
+The agents are fixed rules; learning agents might behave differently. The CNN beats a linear
+model by only a few cycles, so the conclusions concern the decisions, not the predictor. The
+cost model is simple, and the grouping benefit vanished at the longest lead time. The
+motivating study used one cell type, where grouping had nothing to fix. The operator agent's
+cost was not shown to be non-inferior because the study had low power for that test.
+
+\section{Conclusion}
+
+In a registered test on battery fleets the system had never seen, the decisions that mattered
+were when to replace a cell and which fleets learn together, not whether fleets join each
+round. A cost-tuned maintenance margin floored at a conformal one lowered cost while keeping
+failures below target. We recommend that multi-agent IIoT maintenance systems be evaluated in
+fleet cost, on fleets held out from design, with each agent's decision tested separately.
+
+\section*{Data and code availability}
+All datasets are public~\cite{severson2019,attia2020,ma2022,zhu2022}. Code, the
+pre-registration and all analysis outputs: [repository link].
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

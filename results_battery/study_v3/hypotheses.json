@@ -1,0 +1,84 @@
+{
+  "cnn": {
+    "P1": {
+      "test": "mafl: floored - conformal regret, confirm cells, cf 10, one-sided less",
+      "mean": -0.04009545080334491,
+      "ci_lo": -0.07357797861823615,
+      "ci_hi": -0.006612922988453666,
+      "t": -2.5064040405701498,
+      "p": 0.010724383742378977,
+      "n": 20,
+      "p_holm": 0.010724383742378977,
+      "supported": true
+    },
+    "G1": {
+      "test": "learned_group ARI vs lab > 0.5, one-sided",
+      "mean": 0.5448064863363157,
+      "ci_lo": 0.5200371424675522,
+      "ci_hi": 0.5695758302050792,
+      "t": 3.7861743206566287,
+      "p": 0.0006242771556416314,
+      "n": 20,
+      "p_holm": 0.0018728314669248943,
+      "supported": true
+    },
+    "G2": {
+      "test": "learned_group - fedavg regret, Tongji test cells, floored, cf 10, one-sided less",
+      "mean": -0.26505727622451475,
+      "ci_lo": -0.3784720793549221,
+      "ci_hi": -0.1516424730941074,
+      "t": -4.8915242069059195,
+      "p": 5.067002061075704e-05,
+      "n": 20,
+      "p_holm": 0.00020268008244302816,
+      "supported": true
+    },
+    "M1": {
+      "test": "mafl - fedavg regret, confirm cells, floored, cf 10, one-sided less",
+      "mean": -0.1768096203178001,
+      "ci_lo": -0.3025194686169437,
+      "ci_hi": -0.051099772018656536,
+      "t": -2.9438169990892975,
+      "p": 0.004167384756179158,
+      "n": 20,
+      "p_holm": 0.008334769512358316,
+      "supported": true
+    },
+    "P2": {
+      "criterion": "per-source mean failure <= 0.1 and one-sided 95% upper bound <= 0.15",
+      "by_source": {
+        "attia": {
+          "mean": 0.0077777777777777776,
+          "ci_lo": 0.0016713031427005847,
+          "ci_hi": 0.01388425241285497,
+          "t": -31.609617823240097,
+          "p": 3.4150277347644415e-18,
+          "n": 20,
+          "upper95_one_sided": 0.012822586332173449
+        },
+        "tongji": {
+          "mean": 0.0659090909090909,
+          "ci_lo": 0.0419625444791228,
+          "ci_hi": 0.089855637339059,
+          "t": -2.9796819751270776,
+          "p": 0.0038501072784396665,
+          "n": 20,
+          "upper95_one_sided": 0.0856923127346916
+        }
+      },
+      "supported": true
+    },
+    "M2": {
+      "test": "mafl - learned_group regret < 0.05 (non-inferiority), secondary",
+      "mean": 0.014702573803314195,
+      "ci_lo": -0.1249493726821741,
+      "ci_hi": 0.15435452028880248,
+      "t": -0.5290177756028794,
+      "p": 0.3014596790948748,
+      "n": 20,
+      "supported": false,
+      "bytes_up_mafl": 4466000.44,
+      "bytes_up_learned_group": 5898752.0
+    }
+  }
+}

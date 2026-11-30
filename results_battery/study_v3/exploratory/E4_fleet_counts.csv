@@ -1,0 +1,7 @@
+comparison,fleets_favouring_first,n_fleets,mean_diff
+learned_group - fedavg,6,7,-0.183
+mafl - fedavg,5,7,-0.136
+known_group - fedavg,6,7,-0.213
+mafl - local_only,2,7,-0.006
+learned_group - local_only,3,7,-0.053
+mafl - learned_group,4,7,0.047
