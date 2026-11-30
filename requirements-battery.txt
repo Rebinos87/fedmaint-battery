@@ -1,0 +1,10 @@
+# Versions used for the battery study (Windows 11, Python 3.13.5, CPU only).
+torch==2.12.1
+scikit-learn==1.8.0
+pandas==2.3.3
+numpy==2.1.3
+scipy==1.17.0
+matplotlib==3.11.1
+h5py==3.12.1
+pyarrow==19.0.0
+pytest

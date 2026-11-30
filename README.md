@@ -1,190 +1,155 @@
-# MAFL-PdM
+# fedmaint-battery
 
-Reference implementation for **"MAFL-PdM: A Multi-Agent Federated Learning Framework
-for Personalised Predictive Maintenance Across Heterogeneous Industrial IoT
-Sites"** (Saleh, Alamerew, Villányi).
+Code, analysis plan and results for the manuscript
 
-Four Factory Agents train an LSTM + temporal-attention RUL model under a
-clustering-driven federated orchestrator (CMFL-PdM), followed by post-federation
-personalisation. Five baselines (centralised, FedAvg, FedProx, FedAvg + weight
-noise, local-only) run on identical splits and thresholds.
+> **Multi-agent federated learning for cost-aware maintenance of heterogeneous battery fleets
+> in the Industrial Internet of Things: a confirmatory evaluation on held-out fleets**
+> (under review; draft in [`paper_v3/main.pdf`](paper_v3/main.pdf)).
 
-**Headline result:** personalisation carries the framework almost entirely
-(−0.457 F1 when removed); cluster-aware aggregation (−0.002) and
-failure-sensitive loss weighting (−0.010) fall within seed noise at four
-clients. See `results/ablation.md`. The framework tracks per-factory privacy
-budgets but adds no gradient noise — read *Note on differential privacy* below
-before citing anything about privacy.
+The study asks which decisions of a multi-agent federated maintenance system matter for the
+cost of replacing battery cells across fleets owned by different organisations:
 
-## Reproducing the results
-
-```bash
-pip install -r requirements.txt
-python tools/run_all_seeds.py
-```
-
-No arguments, no downloads — the datasets are in `data/`. Five seeds, roughly
-20 minutes each on a laptop CPU. A single run is `python src/mafl_pdm.py`
-(seed 42; override with `MAFL_SEED`). Aggregate with:
-
-```bash
-python tools/aggregate.py     # writes results/aggregate.md
-```
-
-Outputs:
-
-| Path | Contents |
-|---|---|
-| `results/run_seed<N>.log` | Full console log per seed |
-| `results/metrics_seed<N>.json` | Machine-readable metrics per seed |
-| `results/aggregate.md` | Mean ± std over seeds, plus the paired Wilcoxon test |
-| `results/as_submitted/` | Results under the original clamped-loss formulation |
-| `figures/*.png` | Scatter plots and the comparison chart |
-
-`src/mafl_pdm.py` is generated from `notebooks/MAFL_PdM_Fixed.ipynb` by
-`tools/nb2py.py`. Regenerate with:
-
-```bash
-python tools/nb2py.py notebooks/MAFL_PdM_Fixed.ipynb src/mafl_pdm.py
-```
-
-### Environment switches
-
-| Variable | Default | Effect |
+| Agent | Decision | Code |
 |---|---|---|
-| `MAFL_SEED` | `42` | Random seed |
-| `MAFL_DATA_DIR` | `./data` | Dataset location |
-| `MAFL_CLAMP_IN_LOSS` | `1` | `1` reproduces the original clamped-loss training; `0` is the corrected path used for all reported results (see below) |
-| `MAFL_ABLATE_PERS` | `0` | Skip post-federation personalisation |
-| `MAFL_ABLATE_CLUSTER` | `0` | Aggregate all updates uniformly (no CMFL-PdM) |
-| `MAFL_ABLATE_LOSSW` | `0` | Disable failure-sensitive loss weighting |
+| Operator agent (one per fleet) | join a training round or train alone | `battery/federated.py` |
+| Orchestrator agent (aggregator) | which fleets learn together (clustering of model updates) | `battery/federated.py` |
+| Maintenance agent (one per organisation) | when to replace a cell: conformal, cost-tuned or **risk-floored** margin | `battery/planner.py` |
 
-Ablations: `python tools/run_ablations.py` (3 configurations × 5 seeds).
+Outcome: regret of the replacement decisions (fleet cost minus the cost of an oracle),
+evaluated on cells never used during design.
 
-## A training-stability bug worth knowing about
+## Analysis plan fixed before testing
 
-The original implementation clamped predictions to `[0,1]` *inside the training
-loss*. `torch.clamp` has **exactly zero gradient outside its range**, so any
-model whose raw output drifted below zero for every sample stopped receiving
-gradient and could never recover — it converged to a constant prediction, giving
-RMSE ≈ 0.46 (worse than predicting the mean), recall exactly 1.0, and precision
-at the base rate.
+The design, hypotheses and frozen analysis were committed **before** any confirmatory run:
 
-This is a silent failure: the run completes, the loss curve looks plausible, and
-the metrics are finite. Under that formulation **2 of 5 seeds produced at least
-one collapsed model**, and on one seed the proposed method and the centralised
-baseline collapsed to numerically identical values.
+| Commit | Content |
+|---|---|
+| `b8e451c` (29 Nov 2026, 15:42 CET) | [`PREREGISTRATION_v3.md`](PREREGISTRATION_v3.md), [`battery/analyze_v3.py`](battery/analyze_v3.py), [`battery/sanity_v3.py`](battery/sanity_v3.py), all study code and tests |
+| `d319437` | Confirmatory results ([`results_battery/study_v3/`](results_battery/study_v3/)), exploratory analyses, manuscript |
 
-Leaving the raw linear output in the loss and clamping only at evaluation — which
-is what the manuscript's Table 1 describes — removes the failure mode entirely.
-All reported results use `MAFL_CLAMP_IN_LOSS=0`. Set it to `1` to reproduce the
-collapse; `results/as_submitted/` holds those runs.
+The confirmatory runs started at 15:43 CET. The plan was not lodged with an external registry;
+the commit history is the record. Analyses added after the results were seen are in
+`battery/explore_v3*.py` and `results_battery/study_v3/exploratory/` and are labelled
+exploratory in the paper. The earlier study on the development data alone is
+[`PREREGISTRATION.md`](PREREGISTRATION.md) (commit `80b217d`, results `ec31170`).
 
-## Datasets
+## Main results
 
-Both are third-party datasets redistributed here for reproducibility. **Cite the
-original sources, not this repository.** Full attribution, licence terms, and a
-removal undertaking are in [DATA_NOTICE.md](DATA_NOTICE.md).
+On 133 held-out cells (Attia et al. 2020 and Tongji, 20 seeds, risk-floored margin, failure
+cost 10, lead time 50 cycles), from `results_battery/study_v3/hypotheses.json`:
 
-### `data/predictive-maintenance-dataset.csv` — Factories 0–2
+| Hypothesis | Estimate [95% CI] | p (Holm) | Result |
+|---|---|---|---|
+| P1 risk-floored vs conformal margin | −0.040 [−0.074, −0.007] | 0.011 | supported |
+| G1 orchestrator groups match labs (ARI > 0.5) | 0.545 [0.520, 0.570] | 0.002 | supported |
+| G2 orchestrator vs FedAvg, Tongji cells | −0.265 [−0.378, −0.152] | <0.001 | supported |
+| M1 all agents vs FedAvg | −0.177 [−0.303, −0.051] | 0.008 | supported |
+| P2 failure rate ≤ 0.10 per source | Attia 0.008, Tongji 0.066 | – | met |
+| M2 operator agent non-inferior (secondary) | +0.015 [−0.125, +0.154] | 0.30 | not shown |
 
-Elevator door IoT sensor data from Huawei Munich Research Center: door
-ball-bearing revolutions, ambient humidity (%), and vibration (dB), sampled at
-4 Hz during high-peak and evening elevator usage (16:30–23:30). 112,001 rows,
-semicolon-delimited.
+In short: a calibrated replacement margin is essential; among calibrated systems, grouping
+fleets matters most (a model shared across chemistries is about 2.4× less accurate); grouped
+federation is not clearly better than training each fleet alone; the benefit of grouping
+disappears at a 100-cycle lead time. See the manuscript for the full results and limitations.
 
-> Axenie, C. and Bortoli, S. *Predictive maintenance dataset.* Zenodo, 2020.
-> https://doi.org/10.5281/zenodo.3653909
+## Data
 
-Also mirrored at [omlstreaming/grc-datasets-pred-maintenance](https://github.com/omlstreaming/grc-datasets-pred-maintenance)
-and on [Kaggle](https://www.kaggle.com/datasets/shivamb/elevator-predictive-maintenance-dataset).
-Zenodo records the licence only as "Other (open)" — see *Licensing* below.
+The four datasets are public but large (about 13 GB) and are **not** redistributed here. Put
+them under `data_battery/raw/` (git-ignored):
 
-### `data/measures.csv` — Factory 3
+| Folder | Files | Source |
+|---|---|---|
+| `raw/severson/` | `2017-05-12_…`, `2017-06-30_…`, `2018-04-12_batchdata_updated_struct_errorcorrect.mat` | Severson et al., *Nature Energy* 4, 383–391 (2019); <https://data.matr.io/1/projects/5c48dd2bc625d700019f3204> |
+| `raw/attia/` | `2019-01-24_batchdata_updated_struct_errorcorrect.mat` | Attia et al., *Nature* 578, 397–402 (2020); <https://data.matr.io/1/projects/5d80e633f405260001c0b60a> |
+| `raw/hust/` | `our_data.zip` | Ma et al., *Energy Environ. Sci.* 15, 4083–4094 (2022); Mendeley Data, doi:10.17632/nsc7hnsg4s |
+| `raw/tongji/` | `Dataset_1_NCA_battery.zip`, `Dataset_2_NCM_battery.zip`, `Dataset_3_NCM_NCA_battery.zip` | Zhu et al., *Nature Commun.* 13, 2261 (2022); Zenodo, doi:10.5281/zenodo.6405084 |
 
-Real-world IIoT time series for predictive maintenance of metalworking fluids
-(cutting fluid analysis, SmarTaladrine project): pH, conductivity (µS/cm),
-concentration (Brix %), and temperature (°C) at 5-minute intervals. 30,332 rows,
-comma-delimited.
+Cite the original publications when using the data. The HUST files are Python pickles; they
+are read only through an allow-list unpickler (`battery/safe_pickle.py`).
 
-> Cambra, C., Movilla, F., de Miguel, F., Urda, D., Velasco, N. and Herrero, Á.
-> *A real-world IIoT dataset for predictive maintenance of metalworking fluids.*
-> Data in Brief, 2025. https://doi.org/10.71486/w044-c137
->
-> Data: Institutional Repository of the University of Burgos,
-> https://hdl.handle.net/10259/10492 — **licensed CC BY-NC**.
+## Reproducing the study
 
-### RUL labels are synthetic
+Python 3.13, CPU only. Run every script with `python -I` from the repository root.
 
-Neither dataset ships run-to-failure labels. Both are given synthetic RUL targets
-from an exponential decay curve, `RUL(t) = exp(-1.6 t/n)` plus Gaussian noise
-(σ = 0.02), min–max normalised per factory. Results are therefore **relative
-comparisons of federated training strategies, not deployment benchmarks** — see
-the manuscript's limitations section.
+```bash
+pip install -r requirements-battery.txt
+python -m pytest tests -q                       # 42 tests, synthetic data only
+```
+
+**1. Extract per-cycle features** (one file per source; several minutes each):
+
+```bash
+mkdir -p data_battery/interim_v3
+python -I battery/extract.py severson data_battery/raw/severson/2017-05-12_batchdata_updated_struct_errorcorrect.mat data_battery/interim_v3/sev_b1.parquet
+python -I battery/extract.py severson data_battery/raw/severson/2017-06-30_batchdata_updated_struct_errorcorrect.mat data_battery/interim_v3/sev_b2.parquet
+python -I battery/extract.py severson data_battery/raw/severson/2018-04-12_batchdata_updated_struct_errorcorrect.mat data_battery/interim_v3/sev_b3.parquet
+python -I battery/extract.py severson data_battery/raw/attia/2019-01-24_batchdata_updated_struct_errorcorrect.mat  data_battery/interim_v3/attia.parquet
+python -I battery/extract.py hust     data_battery/raw/hust/our_data.zip                     data_battery/interim_v3/hust.parquet
+python -I battery/extract.py tongji   data_battery/raw/tongji/Dataset_1_NCA_battery.zip      data_battery/interim_v3/tongji_nca.parquet
+python -I battery/extract.py tongji   data_battery/raw/tongji/Dataset_2_NCM_battery.zip      data_battery/interim_v3/tongji_ncm.parquet
+python -I battery/extract.py tongji   data_battery/raw/tongji/Dataset_3_NCM_NCA_battery.zip  data_battery/interim_v3/tongji_ncmnca.parquet
+```
+
+**2. Build cells, fleets and labels** (334 cells, 16 fleets, 306,147 cycles):
+
+```bash
+python -I battery/build.py --v3 data_battery/interim_v3 data_battery/processed_v3full
+```
+
+**3. Run the study** (650 runs, about 150 s each; shard with `--shard i n` to run in parallel):
+
+```bash
+python -I battery/study.py data_battery/processed_v3full data_battery/runs_v3 \
+    --seeds 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 \
+    --methods fedavg ifca known_group learned_group mafl
+python -I battery/study.py data_battery/processed_v3full data_battery/runs_v3 \
+    --seeds 200 201 202 203 204 205 206 207 208 209 \
+    --methods local_only centralised participation_only
+```
+
+`learned_group` is the orchestrator agent, `participation_only` the operator agent and `mafl`
+all agents; `known_group` groups fleets by their true laboratory.
+
+**4. Frozen analysis and sanity check:**
+
+```bash
+python -I battery/analyze_v3.py data_battery/processed_v3full results_battery/study_v3 cnn=data_battery/runs_v3
+python -I battery/sanity_v3.py data_battery/processed_v3full results_battery/study_v3/cnn 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219
+```
+
+**5. Exploratory analyses and figures:**
+
+```bash
+python -I battery/explore_v3.py data_battery/processed_v3full data_battery/runs_v3 results_battery/study_v3/cnn results_battery/study_v3/exploratory
+python -I battery/explore_v3_fleets.py results_battery/study_v3/cnn results_battery/study_v3/exploratory
+python -I paper_v3/make_figures.py
+```
+
+Seeds, folds and inner splits are deterministic; results should match
+`results_battery/study_v3/` up to floating-point differences between machines.
 
 ## Layout
 
 ```
-data/        the two CSVs
-src/         mafl_pdm.py — the experiment (generated)
-notebooks/   MAFL_PdM_Fixed.ipynb — the original notebook
-tools/       nb2py.py — notebook → script converter
-results/     reference run log and the paper-vs-run comparison
-figures/     generated plots
+battery/            study code: extraction, features, splits, model, agents, planner, analysis
+tests/              unit and end-to-end tests (synthetic data)
+PREREGISTRATION_v3.md   analysis plan of the confirmatory study
+PREREGISTRATION.md      analysis plan of the earlier development-data study
+results_battery/    analysis outputs (study_v3: confirmatory; dev_v3: development decisions)
+paper_v3/           manuscript source, figures and figure script
+redesign/           planning notes for the redesign
+legacy/             README of the earlier MAFL-PdM code (src/, notebooks/, data/, tools/)
 ```
 
-## Note on differential privacy
+## Earlier code in this repository
 
-The framework instantiates an Opacus RDP accountant per factory and tracks a
-per-factory budget, but **`inject_noise=False` in all runs** — no calibrated
-noise is ever added to gradients (see `src/mafl_pdm.py`, the `local_train` call
-around line 555). The reported results are those of a federated system that
-keeps raw data local, **not** of a differentially private one.
+`src/`, `notebooks/`, `data/`, `figures/`, `tools/` and `paper/` belong to an earlier
+manuscript (MAFL-PdM v1) and are kept for the record; they are not used by the battery study.
+Their description, including known problems, is in
+[`legacy/README_v1_mafl_pdm.md`](legacy/README_v1_mafl_pdm.md); the third-party data they use
+are described in [`DATA_NOTICE.md`](DATA_NOTICE.md).
 
-Switching the flag on would not by itself make the accounting sound. Three
-DP-SGD conditions are unmet:
+## Licence
 
-1. `clip_grad_norm_` clips the *averaged mini-batch* gradient, not per-sample
-   gradients, so the sensitivity of the batch sum to any one example is unbounded.
-2. The accountant is stepped with `sample_rate = batch_size / len(dataset)`,
-   which presumes Poisson subsampling, while training uses
-   `WeightedRandomSampler(replacement=True)`.
-3. That weighted sampler is what handles class imbalance, and it is mutually
-   exclusive with the Poisson subsampling the amplification argument needs.
-
-`opacus.layers.DPLSTM` + `PrivacyEngine` do work with this architecture — that
-was verified — so a conforming implementation is achievable, but it requires
-dropping weighted sampling and is a design change rather than a flag flip.
-
-The `Static DP-FedAvg` baseline in earlier revisions added `N(0, 0.5)` directly
-to model weights, uncalibrated to any budget. It is reported in the manuscript
-as `FedAvg + weight noise`, a perturbation-robustness reference, not a DP
-baseline.
-
-## Relationship to the manuscript
-
-`results/paper_vs_run.md` records the audit of the originally submitted numbers
-against this code. The manuscript has since been revised so that every reported
-value comes from `results/aggregate.md`. The substantive corrections were:
-
-- Results are now means ± standard deviation over five seeds, not a single run.
-- Dataset sizes corrected to 40,000 train / 28,452 test (the submitted 47,968 /
-  30,444 are unreachable under a 10,000-per-factory cap across four factories).
-- The failure threshold is derived from the training split and so varies with the
-  seed (τ = 0.1538 ± 0.0035); it is not a fixed 0.1517.
-- The per-factory table was wrong. Factory 2 scores F1 0.690 ± 0.033, not 0.806,
-  and is weaker than the cross-domain Factory 3.
-- MAFL-PdM and centralised training are **tied** on F1; the win is on RMSE
-  (5/5 seeds, one-sided Wilcoxon p = 0.031).
-- Local-only training is the strongest configuration measured and is now
-  reported as such.
-
-## Licensing
-
-Code: MIT (see `LICENSE`).
-
-The datasets keep their own terms and are **not** covered by that licence:
-`measures.csv` is CC BY-NC (attribution, non-commercial); Zenodo records
-`predictive-maintenance-dataset.csv` only as "Other (open)", which is not a
-standard licence. Confirm the terms with the depositors before making this
-repository public or redistributing the data.
+Code: MIT (see `LICENSE`). The datasets keep their own licences (CC BY 4.0 for Severson,
+Attia and Tongji; see the Mendeley record for HUST).
