@@ -467,8 +467,8 @@ control (commit \texttt{b8e451c}, 29~November~2026, 15:42~CET), and the confirma
 started one minute later. Before this commit, only the file lists, capacity trajectories (to
 find which records reach end of life) and fleet sizes of the confirmation data had been
 inspected. The analysis was run once, as committed. The plan was not lodged with an external
-registry; the repository, with its full commit history, will be published so that the order of
-events can be checked. Analyses added after seeing the results are labelled exploratory.
+registry; the public repository (see Data availability) contains the full commit history, so
+that the order of events can be checked. Analyses added after seeing the results are labelled exploratory.
 
 \subsection{Datasets}
 
@@ -752,7 +752,7 @@ or organisations; the fleet counts reported above give a first indication of con
 fleets are laboratory test batches cycled under controlled protocols, not vehicles or storage
 systems in the field, and the Tongji results apply to cells that live at least 100 cycles.
 \emph{Registration.} The analysis plan was fixed in version control rather than an external
-registry; its credibility rests on the published commit history. \emph{Agents and baselines.}
+registry; its credibility rests on the public commit history. \emph{Agents and baselines.}
 The agents are fixed rules, the orchestrator is a clustered-FL rule, and agents that learn their
 policies might behave differently. Personalisation was held fixed, so personalised-FL methods
 were not compared. \emph{Predictor.} The CNN beats a linear model by only a few cycles, so the
@@ -789,7 +789,9 @@ run a study powered to settle whether participation agents can save communicatio
 
 \section*{Data availability}
 All datasets are public~\cite{severson2019,attia2020,ma2022,zhu2022}. Code, the analysis plan
-with its commit history, and all analysis outputs will be made available at [repository link].
+(\texttt{PREREGISTRATION\_v3.md}, commit \texttt{b8e451c}) with its commit history, and all
+analysis outputs are available at
+\url{https://github.com/Rebinos87/fedmaint-battery/tree/v2-battery-pipeline}.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
