@@ -24,15 +24,30 @@ import torch
 from battery.federated import SHARED_ONLY, all_methods
 from battery.model import CONFIG, predict
 from battery.features import DQ_FEATURES
-from battery.splits import inner_split, make_fold
+from battery.splits import inner_split, make_fold, site_seed
 from battery.windows import Scaler, make_windows
 
 SETTINGS = dict(E=20, P=4, local_epochs=2, L=30, train_stride=2, k_folds=5, val_frac=0.25,
-                model="cnn", features="v2", lr_scale=1.0)
+                model="cnn", features="v2", lr_scale=1.0, fit_frac=1.0)
+# fit_frac < 1 (data-scarcity experiment, added 2 Dec 2026): each site keeps a random
+# fraction of its fit cells (at least one); val, cal and test cells are unchanged.
 # v3 predictors: model "cnn" (features "v2": the 7 per-cycle features) or "linear" (features
 # "v3": + the 3 discharge-curve features); lr_scale multiplies both learning rates.
 STUDY_METHODS = ["local_only", "centralised", "fedavg", "ifca", "known_group", "random_group",
                  "learned_group", "participation_only", "mafl", "mafl_random_join"]
+
+
+def thin_fit(sp, frac, seed):
+    """Keep a random fraction of every site's fit cells (at least one)."""
+    if frac >= 1.0:
+        return sp
+    out = {}
+    for site, d in sp.items():
+        fit = np.array(d["fit"])
+        rng = np.random.default_rng(site_seed(seed + 104729, site))
+        keep = max(1, int(round(frac * len(fit))))
+        out[site] = dict(d, fit=sorted(fit[rng.permutation(len(fit))[:keep]]))
+    return out
 
 
 def build(cyc, sp, L, train_stride):
@@ -58,7 +73,7 @@ def main():
     ap.add_argument("--methods", nargs="+", default=STUDY_METHODS)
     ap.add_argument("--shard", type=int, nargs=2, default=[0, 1])
     ap.add_argument("--threads", type=int, default=4)
-    ap.add_argument("--settings", default=None, help="JSON overriding SETTINGS (tests only)")
+    ap.add_argument("--settings", default=None, help="JSON overriding SETTINGS (tests; fit_frac)")
     a = ap.parse_args()
     st = dict(SETTINGS, **(json.loads(a.settings) if a.settings else {}))
     assert all(0 <= s < 100 or 200 <= s < 300 for s in a.seeds), "study seeds: v2 0-99, v3 200-299; pilot seeds 100-199"
@@ -80,6 +95,7 @@ def main():
         if (seed, fold) not in cache:
             cache.clear()
             sp = inner_split(make_fold(cells, fold, k=st["k_folds"], seed=seed), seed, st["val_frac"])
+            sp = thin_fit(sp, st["fit_frac"], seed)
             cache[(seed, fold)] = (sp, build(cyc, sp, st["L"], st["train_stride"]))
         sp, data = cache[(seed, fold)]
         t0 = time.time()
@@ -96,7 +112,7 @@ def main():
         for c in ("site", "part", "cell"):
             pr[c] = pr[c].astype("category")
         meta = dict(seed=seed, fold=fold, method=name, seconds=round(time.time() - t0, 1),
-                    model=st["model"], features=st["features"], lr_scale=st["lr_scale"],
+                    model=st["model"], features=st["features"], lr_scale=st["lr_scale"], fit_frac=st["fit_frac"],
                     tbar={s: float(cells.set_index("cell").eol[d["fit"]].mean()) for s, d in sp.items()},
                     **{k: v for k, v in info.items() if k in ("rounds", "bytes_up", "bytes_down", "ari", "silhouette")},
                     groups=info.get("groups"), joined=info.get("joined"),

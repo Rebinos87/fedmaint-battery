@@ -1,0 +1,14 @@
+method,regret,fail,bytes_up
+centralised,0.841,0.059,0.0
+fedavg,0.796,0.042,5898752.0
+fedprox,0.761,0.039,5898752.0
+ifca,0.604,0.042,5898752.0
+knn1_local,0.652,0.049,
+known_group,0.58,0.04,5898752.0
+learned_group,0.605,0.039,5898752.0
+local_only,0.642,0.049,0.0
+mafl,0.619,0.046,4466000.44
+mafl_random_join,0.549,0.035,4071521.4
+participation_only,0.728,0.051,3857230.8
+random_group,0.785,0.041,5898752.0
+ridge_local,0.653,0.044,

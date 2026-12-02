@@ -52,10 +52,12 @@ def n_params(model):
     return sum(p.numel() for p in model.parameters())
 
 
-def train_epochs(model, X, y, epochs, lr, seed, batch=256):
-    """Plain Adam/MSE for a fixed number of epochs (fresh optimiser each call)."""
+def train_epochs(model, X, y, epochs, lr, seed, batch=256, prox_mu=0.0):
+    """Plain Adam/MSE for a fixed number of epochs (fresh optimiser each call).
+    prox_mu > 0 adds the FedProx term (mu/2)||w - w_start||^2, w_start = the weights received."""
     if epochs <= 0 or len(y) == 0:
         return model
+    ref = [p.detach().clone() for p in model.parameters()] if prox_mu > 0 else None
     g = torch.Generator().manual_seed(int(seed))
     Xt = torch.as_tensor(X, dtype=torch.float32)
     yt = torch.as_tensor(y / Y_SCALE, dtype=torch.float32)
@@ -67,6 +69,8 @@ def train_epochs(model, X, y, epochs, lr, seed, batch=256):
             b = perm[i:i + batch]
             opt.zero_grad()
             loss = nn.functional.mse_loss(model(Xt[b]), yt[b])
+            if ref is not None:
+                loss = loss + 0.5 * prox_mu * sum(((p - r) ** 2).sum() for p, r in zip(model.parameters(), ref))
             loss.backward()
             opt.step()
     return model

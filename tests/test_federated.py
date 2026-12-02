@@ -98,3 +98,31 @@ def test_learned_grouping_separates_opposite_labs():
     g = info["groups"]
     assert len(set(g.values())) >= 2
     assert info["ari"] > 0.5
+
+
+def test_fedprox_term_pulls_towards_the_received_weights(data):
+    from battery.model import get_state, make_model, train_epochs
+    X, y, _ = data["mit_b1_low"]["train"]
+    torch.manual_seed(0)
+    m0 = make_model(X.shape[2])
+    s0 = get_state(m0)
+    def drift(mu):
+        m = make_model(X.shape[2]); m.load_state_dict(s0)
+        m = train_epochs(m, X, y, 3, 1e-2, seed=1, prox_mu=mu)
+        return sum(float(((v - s0[k]) ** 2).sum()) for k, v in get_state(m).items())
+    assert drift(0.0) > drift(10.0)
+    a, _ = fedavg(data, 6, 2, seed=3, local_epochs=2)
+    b, _ = fedavg(data, 6, 2, seed=3, local_epochs=2, prox_mu=0.0)
+    Xv = data["mit_b1_low"]["val"][0]
+    np.testing.assert_array_equal(predict(a["hust_low"], Xv), predict(b["hust_low"], Xv))
+
+
+def test_thin_fit_keeps_a_deterministic_subset_of_fit_cells_only():
+    from battery.study import thin_fit
+    sp = {"a": dict(fit=list("pqrstuvw"), val=["x"], cal=["y"], test=["z"]),
+          "b": dict(fit=["k"], val=[], cal=[], test=[])}
+    t1, t2 = thin_fit(sp, 0.5, 200), thin_fit(sp, 0.5, 200)
+    assert t1 == t2 and len(t1["a"]["fit"]) == 4 and set(t1["a"]["fit"]) <= set(sp["a"]["fit"])
+    assert t1["b"]["fit"] == ["k"]
+    assert {k: v for k, v in t1["a"].items() if k != "fit"} == {k: v for k, v in sp["a"].items() if k != "fit"}
+    assert thin_fit(sp, 1.0, 200) is sp

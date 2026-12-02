@@ -1,0 +1,8 @@
+,regret,regret,fail,fail,max_abs_g_diff
+policy,constrained,floored,constrained,floored,
+method,,,,,
+fedavg,0.7961,0.7961,0.0421,0.0421,0.0025
+ifca,0.6038,0.6043,0.0421,0.0421,0.0025
+known_group,0.5825,0.5801,0.0406,0.0402,0.0025
+learned_group,0.6173,0.6046,0.0402,0.0387,0.0025
+mafl,0.6255,0.6193,0.047,0.0462,0.0025

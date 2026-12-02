@@ -51,7 +51,7 @@ def centralised(data, E, P, seed, **_):
     return finetune_all({s: m for s in data}, data, P, seed), dict(rounds=0, bytes_up=0)
 
 
-def fedavg(data, E, P, seed, local_epochs=2, **_):
+def fedavg(data, E, P, seed, local_epochs=2, prox_mu=0.0, **_):
     R = (E - P) // local_epochs
     assert R * local_epochs == E - P, "E - P must be a multiple of local_epochs"
     torch.manual_seed(_seed(seed, "init"))
@@ -64,7 +64,7 @@ def fedavg(data, E, P, seed, local_epochs=2, **_):
         states, w = [], []
         for site in data:
             X, y, _ = data[site]["train"]
-            m = train_epochs(clone_with(glob, state), X, y, local_epochs, LR, _seed(seed, site, r))
+            m = train_epochs(clone_with(glob, state), X, y, local_epochs, LR, _seed(seed, site, r), prox_mu=prox_mu)
             states.append(get_state(m))
             w.append(len(y))
             sent += psize
@@ -73,4 +73,12 @@ def fedavg(data, E, P, seed, local_epochs=2, **_):
     return finetune_all({s: glob for s in data}, data, P, seed), dict(rounds=R, bytes_up=sent)
 
 
-METHODS = {"local_only": local_only, "centralised": centralised, "fedavg": fedavg}
+PROX_MU = 0.01  # FedProx proximal weight; fixed a priori (common default), not tuned on any data
+
+
+def fedprox(data, E, P, seed, local_epochs=2, **_):
+    """FedAvg with the FedProx proximal term in every local step (added 2 Dec 2026, review)."""
+    return fedavg(data, E, P, seed, local_epochs, prox_mu=PROX_MU)
+
+
+METHODS = {"local_only": local_only, "centralised": centralised, "fedavg": fedavg, "fedprox": fedprox}

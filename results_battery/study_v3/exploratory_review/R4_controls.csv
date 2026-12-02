@@ -1,0 +1,11 @@
+a,b,source,a_mean,b_mean,diff,ci_lo,ci_hi,p_two_sided,n
+random_group,learned_group,all,0.7851,0.6046,0.1805,0.1121,0.2488,0.0,20
+random_group,fedavg,all,0.7851,0.7961,-0.011,-0.0855,0.0634,0.7594,20
+random_group,learned_group,tongji,1.0748,0.8159,0.2589,0.1566,0.3613,0.0,20
+random_group,fedavg,tongji,1.0748,1.0809,-0.0061,-0.1276,0.1153,0.917,20
+mafl,mafl_random_join,all,0.6193,0.5488,0.0706,-0.0517,0.1928,0.2417,20
+mafl_random_join,learned_group,all,0.5488,0.6046,-0.0559,-0.1378,0.0261,0.17,20
+fedprox,fedavg,all,0.7607,0.7961,-0.0354,-0.0955,0.0247,0.233,20
+learned_group,fedprox,all,0.6046,0.7607,-0.1561,-0.2123,-0.1,0.0,20
+mafl,fedprox,all,0.6193,0.7607,-0.1414,-0.2741,-0.0087,0.0379,20
+learned_group,fedprox,tongji,0.8159,1.0836,-0.2677,-0.3434,-0.1921,0.0,20
