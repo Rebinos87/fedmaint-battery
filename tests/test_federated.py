@@ -91,6 +91,15 @@ def test_known_and_random_groups():
     assert sizes.max() - sizes.min() <= 1
 
 
+def test_chemistry_groups():
+    from battery.federated import _chem, chem_of
+    sites = ["hust_low", "mit_b9_high", "tongji_nca_25", "tongji_nca_warm", "tongji_ncm_25", "tongji_ncmnca"]
+    assert [chem_of(s) for s in sites] == ["lfp", "lfp", "nca", "nca", "ncm", "ncmnca"]
+    g = _chem(sites)
+    assert g["hust_low"] == g["mit_b9_high"] and g["tongji_nca_25"] == g["tongji_nca_warm"]
+    assert len(set(g.values())) == 4
+
+
 def test_learned_grouping_separates_opposite_labs():
     """MIT and HUST toy sites have opposite input-output relations: updates should split them.
     (Needs enough gradient steps in warm-up: with 96 windows per site the split is not found.)"""

@@ -123,7 +123,7 @@ This study addresses three research questions:
         guarantee (Lemma~\ref{lem:floor}).
   \item A confirmatory evaluation in which the design and analysis were fixed before testing
         on 133 cells from two held-out sources, one of a different chemistry and laboratory, with 650
-        confirmatory and 800 exploratory training runs and all outcomes reported, including null
+        confirmatory and 900 exploratory training runs and all outcomes reported, including null
         results
         (Sections~\ref{sec:design}--\ref{sec:results}).
   \item Evidence on which agent decisions matter: calibrating the maintenance margin is
@@ -549,7 +549,10 @@ alone; \emph{operator only}, \emph{orchestrator only} and \emph{all agents} swit
 \emph{IFCA}~\cite{ghosh2022} lets each fleet pick the best of three models every round; and
 \emph{lab grouping} is an oracle that groups fleets by their true laboratory. Personalised-FL
 methods such as Ditto are not included, because personalisation is held fixed (the same
-fine-tuning for all) so that only the agent decisions differ. The five core configurations
+fine-tuning for all) so that only the agent decisions differ. Drift-correction methods such as
+SCAFFOLD~\cite{ye2023} are not included either: like FedProx, which was added as an exploratory
+control (Section~\ref{sec:controls}), they still train one shared model, which is the source of
+the harm studied here. The five core configurations
 (FedAvg, IFCA, lab grouping, orchestrator only, all agents) use 20 seeds and the other three use
 10, giving 650 runs. Leave-one-fleet-out evaluation is not possible in this design: a fleet
 without training cells sends no updates, so the orchestrator cannot group it.
@@ -584,7 +587,7 @@ confirmation fleets in which it holds.
 All code is written in Python with PyTorch and scikit-learn. Models are trained with Adam
 (learning rate $10^{-3}$, $3\times10^{-4}$ for fine-tuning) on windows sampled with stride 2.
 Each run took about 150\,s on a CPU; the 650 confirmatory runs took about 9\,h in four parallel
-processes, and the 800 exploratory runs (Section~\ref{sec:controls}) a further 9\,h.
+processes, and the 900 exploratory runs (Section~\ref{sec:controls}) a further 10\,h.
 
 %======================================================================
 \section{Results}
@@ -648,6 +651,7 @@ IFCA & 20 & 46.4 & 0.39 & 0.60 & 1.04 & 0.042 & 5.90 \\
 Lab grouping & 20 & 46.2 & 0.37 & 0.58 & 0.99 & 0.040 & 5.90 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Exploratory controls}} \\
+Chemistry grouping & 20 & 49.7 & 0.40 & 0.67 & 1.20 & 0.053 & 5.90 \\
 Random grouping & 20 & 109.9 & 0.58 & 0.79 & 1.20 & 0.041 & 5.90 \\
 FedProx & 20 & 103.6 & 0.57 & 0.76 & 1.15 & 0.039 & 5.90 \\
 Random participation$^a$ & 20 & 45.8 & 0.36 & 0.55 & 0.91 & 0.035 & 4.07 \\
@@ -745,7 +749,7 @@ accurate predictions rarely change it.
 \subsection{Exploratory controls}
 \label{sec:controls}
 
-Three further configurations, run after the confirmatory analysis with 20 seeds each, test
+Four further configurations, run after the confirmatory analysis with 20 seeds each, test
 whether the agents' rules matter or only their structure (Table~\ref{tab:arms}, lower part).
 
 \paragraph{Grouping} \emph{Random grouping} splits the fleets at random into three groups of
@@ -756,6 +760,17 @@ because the orchestrator found suitable partners, not because groups were smalle
 limit drift from the shared model ($\mu = 0.01$, fixed in advance), did not lower regret compared
 with FedAvg ($-0.04$, $[-0.10, 0.03]$) and stayed above the orchestrator ($+0.16$,
 $[0.10, 0.21]$).
+
+\paragraph{What the groups follow} The orchestrator's groups agreed with the laboratories
+(ARI 0.55) and the data sources (0.45) but hardly with chemistry (0.05). It placed all five
+Tongji fleets in one group in every run, so it never separated them by chemistry (NCA, NCM,
+NCM+NCA) or by temperature, and among the LFP fleets it separated the two laboratories (ARI 0.53)
+but not the levels of charging stress ($-0.06$). The update similarity therefore reflected the
+source of the data more than its chemistry or operating conditions. Consistent with this,
+\emph{chemistry grouping}, an oracle with one group per chemistry (LFP, NCA, NCM, NCM+NCA), had
+a lower regret than FedAvg ($-0.13$, $[-0.21, -0.04]$) but a higher one than lab grouping
+($+0.09$, $[0.00, 0.17]$), and it did not differ clearly from the orchestrator ($+0.06$,
+$[-0.04, 0.16]$).
 
 \paragraph{Participation} Replacing the operator agent's rule by \emph{random participation}
 (after warm-up, each fleet joins a round with probability one half) did not raise regret: the
@@ -814,8 +829,9 @@ for fleets with partners from the same source, also when fleets held less data.
 Four implications follow for designers of multi-agent maintenance systems. First, a maintenance
 agent with a calibrated margin is a prerequisite, and the risk-floored margin can be added at no
 risk because it never weakens a conformal guarantee. Second, coordination matters when fleets
-differ. If organisations can share metadata such as chemistry or laboratory, grouping by it is the simplest choice and
-was best here; if they cannot, for example because fleets belong to competing companies, an
+differ. If organisations can share metadata, grouping by the laboratory or data source is the
+simplest choice and was best here, whereas grouping by chemistry alone was less effective; if
+they cannot, for example because fleets belong to competing companies, an
 orchestrator that groups fleets by their updates recovers most of the benefit. Third, joining a
 federation is worthwhile mainly for a fleet that has partners from the same source; a fleet
 without such partners should at least be protected from a shared model, and may do as well

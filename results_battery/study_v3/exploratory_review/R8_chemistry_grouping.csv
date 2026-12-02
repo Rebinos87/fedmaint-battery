@@ -1,0 +1,7 @@
+a,b,source,a_mean,b_mean,diff,ci_lo,ci_hi,p_two_sided,n
+chem_group,learned_group,all,0.6685,0.6046,0.0639,-0.0364,0.1642,0.1982,20
+chem_group,known_group,all,0.6685,0.5801,0.0885,0.0037,0.1732,0.0416,20
+chem_group,fedavg,all,0.6685,0.7961,-0.1276,-0.2138,-0.0414,0.0059,20
+chem_group,learned_group,tongji,0.8541,0.8159,0.0382,-0.0923,0.1686,0.5476,20
+chem_group,known_group,tongji,0.8541,0.8014,0.0526,-0.0779,0.1831,0.4091,20
+chem_group,fedavg,tongji,0.8541,1.0809,-0.2269,-0.373,-0.0808,0.0042,20

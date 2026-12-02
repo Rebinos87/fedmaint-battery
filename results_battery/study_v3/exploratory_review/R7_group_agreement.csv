@@ -1,0 +1,15 @@
+method,subset,meta,ari,ci_lo,ci_hi,groups_in_subset,seeds
+learned_group,all,laboratory,0.545,0.52,0.57,3.13,20
+learned_group,all,source,0.454,0.442,0.466,3.13,20
+learned_group,all,chemistry,0.051,0.033,0.07,3.13,20
+learned_group,LFP,laboratory,0.53,0.498,0.561,3.13,20
+learned_group,LFP,stress,-0.062,-0.072,-0.052,3.13,20
+learned_group,Tongji,chemistry,0.0,0.0,0.0,1.0,20
+learned_group,Tongji,temperature,0.0,0.0,0.0,1.0,20
+mafl,all,laboratory,0.545,0.52,0.57,3.13,20
+mafl,all,source,0.454,0.442,0.466,3.13,20
+mafl,all,chemistry,0.051,0.033,0.07,3.13,20
+mafl,LFP,laboratory,0.53,0.498,0.561,3.13,20
+mafl,LFP,stress,-0.062,-0.072,-0.052,3.13,20
+mafl,Tongji,chemistry,0.0,0.0,0.0,1.0,20
+mafl,Tongji,temperature,0.0,0.0,0.0,1.0,20

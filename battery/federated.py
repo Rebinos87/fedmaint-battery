@@ -5,6 +5,7 @@ One routine covers every federated arm, so the arms differ only in the decisions
 grouping (orchestrator agent, who aggregates with whom)
     global    one model for all sites (FedAvg)
     known     one model per lab (MIT, HUST), fixed from round 1
+    chemistry one model per cathode chemistry (LFP, NCA, NCM, NCM+NCA), fixed from round 1
     random    sites split at random into as many groups as labs, fixed from round 1
     learned   rounds 1..W global; then sites are clustered by the cosine similarity of their
               accumulated updates, after removing the mean update (average-linkage agglomerative clustering, k in 2..4 by
@@ -81,6 +82,18 @@ def _known(sites):
     return {s: labs.index(lab_of(s)) for s in sites}
 
 
+def chem_of(site):
+    """Cathode chemistry from the site name: MIT/HUST/Attia are LFP; Tongji names carry it."""
+    if not site.startswith("tongji_"):
+        return "lfp"
+    return site.split("_")[1]            # nca, ncm or ncmnca
+
+
+def _chem(sites):
+    chems = sorted({chem_of(s) for s in sites})
+    return {s: chems.index(chem_of(s)) for s in sites}
+
+
 def _random_groups(sites, n_groups, seed):
     rng = np.random.default_rng(_seed(seed, "random_groups"))
     perm = rng.permutation(len(sites))
@@ -143,6 +156,8 @@ def federated(data, E, P, seed, local_epochs=2, grouping="global", participation
         groups = {s: 0 for s in sites}
     elif grouping == "known":
         groups = _known(sites)
+    elif grouping == "chemistry":
+        groups = _chem(sites)
     elif grouping == "random":
         groups = _random_groups(sites, n_labs, seed)
     else:
@@ -214,6 +229,7 @@ FED_ARMS = {
     "ifca": _arm("ifca", "always"),
     "known_group": _arm("known", "always"),
     "random_group": _arm("random", "always"),
+    "chem_group": _arm("chemistry", "always"),         # oracle by chemistry (review, 2 Dec 2026)
     "learned_group": _arm("learned", "always"),        # grouping agent only
     "participation_only": _arm("global", "agent"),     # participation agent only
     "mafl": _arm("learned", "agent"),                  # full system (+ conformal planner)
