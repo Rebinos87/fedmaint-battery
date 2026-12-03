@@ -106,7 +106,7 @@ def ari_vs_lab(groups):
 
 
 def federated(data, E, P, seed, local_epochs=2, grouping="global", participation="always",
-              warmup=WARMUP, **_):
+              warmup=WARMUP, join_p=0.5, **_):
     R = (E - P) // local_epochs
     assert R * local_epochs == E - P, "E - P must be a multiple of local_epochs"
     sites = list(data)
@@ -186,7 +186,7 @@ def federated(data, E, P, seed, local_epochs=2, grouping="global", participation
             elif participation == "agent":
                 join = cur <= prev_val[s]
             elif participation == "random":
-                join = bool(rng.random() < 0.5)
+                join = bool(rng.random() < join_p)
             else:
                 raise ValueError(participation)
             if participation == "agent" and r >= warmup - 1:
@@ -218,9 +218,9 @@ def federated(data, E, P, seed, local_epochs=2, grouping="global", participation
     return finetune_all(start, data, P, seed), info
 
 
-def _arm(grouping, participation):
+def _arm(grouping, participation, **fixed):
     def run(data, E, P, seed, local_epochs=2, **kw):
-        return federated(data, E, P, seed, local_epochs, grouping, participation, **kw)
+        return federated(data, E, P, seed, local_epochs, grouping, participation, **{**kw, **fixed})
     return run
 
 
@@ -233,7 +233,10 @@ FED_ARMS = {
     "learned_group": _arm("learned", "always"),        # grouping agent only
     "participation_only": _arm("global", "agent"),     # participation agent only
     "mafl": _arm("learned", "agent"),                  # full system (+ conformal planner)
-    "mafl_random_join": _arm("learned", "random"),     # participation ablation
+    "mafl_random_join": _arm("learned", "random"),     # participation ablation (p = 1/2)
+    # upload/cost trade-off (review, 2 Dec 2026): join with probability 1/4 or 3/4 after warm-up
+    "mafl_join25": _arm("learned", "random", join_p=0.25),
+    "mafl_join75": _arm("learned", "random", join_p=0.75),
 }
 
 

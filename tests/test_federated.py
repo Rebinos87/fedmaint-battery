@@ -91,6 +91,18 @@ def test_known_and_random_groups():
     assert sizes.max() - sizes.min() <= 1
 
 
+def test_join_probability_sets_the_share_of_uploads(data):
+    E, P, W = 24, 2, 2
+    share = {}
+    for p in (0.25, 0.75):
+        _, info = federated(data, E, P, 0, 2, "global", "random", warmup=W, join_p=p)
+        later = [j for v in info["joined"].values() for j in v[W:]]
+        share[p] = sum(later) / len(later)
+    assert share[0.25] < 0.5 < share[0.75]
+    from battery.federated import FED_ARMS
+    assert {"mafl_join25", "mafl_join75"} <= set(FED_ARMS)
+
+
 def test_chemistry_groups():
     from battery.federated import _chem, chem_of
     sites = ["hust_low", "mit_b9_high", "tongji_nca_25", "tongji_nca_warm", "tongji_ncm_25", "tongji_ncmnca"]

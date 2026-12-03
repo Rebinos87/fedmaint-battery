@@ -123,7 +123,7 @@ This study addresses three research questions:
         guarantee (Lemma~\ref{lem:floor}).
   \item A confirmatory evaluation in which the design and analysis were fixed before testing
         on 133 cells from two held-out sources, one of a different chemistry and laboratory, with 650
-        confirmatory and 900 exploratory training runs and all outcomes reported, including null
+        confirmatory and 1,100 exploratory training runs and all outcomes reported, including null
         results
         (Sections~\ref{sec:design}--\ref{sec:results}).
   \item Evidence on which agent decisions matter: calibrating the maintenance margin is
@@ -462,8 +462,9 @@ minimum; in general the constrained optimum may lie elsewhere above $g_c$, and e
 keeps the guarantee.
 \end{remark}
 
-A single fleet has too few calibration cells for $\alpha = 0.10$ (at least nine are needed),
-so scores are normalised by $\bar T_i$ and pooled over the fleets of one organisation. The
+A single fleet has too few calibration cells for $\alpha = 0.10$: at least nine are needed, but
+a fleet has one to four per fold here, and even the largest chemistry group of a laboratory (the
+Tongji NCA cells) has eight. Scores are therefore normalised by $\bar T_i$ and pooled over the fleets of one organisation. The
 maintenance agent therefore uses one piece of information the orchestrator does not: the
 identity of its own organisation. The guarantee holds per organisation, under
 exchangeability of normalised scores across its fleets.
@@ -587,7 +588,7 @@ confirmation fleets in which it holds.
 All code is written in Python with PyTorch and scikit-learn. Models are trained with Adam
 (learning rate $10^{-3}$, $3\times10^{-4}$ for fine-tuning) on windows sampled with stride 2.
 Each run took about 150\,s on a CPU; the 650 confirmatory runs took about 9\,h in four parallel
-processes, and the 900 exploratory runs (Section~\ref{sec:controls}) a further 10\,h.
+processes, and the 1,100 exploratory runs (Section~\ref{sec:controls}) a further 12\,h.
 
 %======================================================================
 \section{Results}
@@ -775,7 +776,22 @@ $[-0.04, 0.16]$).
 \paragraph{Participation} Replacing the operator agent's rule by \emph{random participation}
 (after warm-up, each fleet joins a round with probability one half) did not raise regret: the
 difference was $-0.07$ in favour of random participation ($[-0.19, 0.05]$, $p = 0.24$), with
-fewer uploads. The operator rule thus showed no advantage over random client selection.
+fewer uploads. The operator rule thus showed no advantage over random client selection. To
+trace the trade-off between uploads and cost, the join probability was also set to one quarter
+and three quarters (20 seeds each). Fewer uploads did not raise regret (Fig.~\ref{fig:part}):
+joining with probability one quarter cut uploads from 5.9 to 3.1\,MB per run, and its regret
+was $0.08$ lower than with every fleet joining every round ($[-0.17, 0.02]$). The operator
+agent lay above this curve, with more uploads than random participation at probability one half
+and no lower regret.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig6_participation.pdf}
+\caption{Exploratory: uploads against mean regret per confirmation cell for the orchestrator
+with random participation at join probability $p$ and with the operator agent (risk-floored
+margin, $c_f = 10$; bars: 95\,\% CI over 20 seeds).}
+\label{fig:part}
+\end{figure}
 
 \paragraph{Data scarcity} To test whether federation pays off when fleets hold less data, each
 fleet kept 50\,\% or 25\,\% of its fitting cells (10 seeds; validation, calibration and test
@@ -821,7 +837,8 @@ essential; without one, about half of the cells fail. (ii) Among calibrated syst
 coordination matters most: avoiding a model shared across sources lowered regret by about
 a quarter, and random groups or a proximal term did not achieve this. (iii) Tuning a calibrated
 margin to costs adds a small, safe gain. (iv) Participation was not shown to matter: the operator
-rule did no better than joining rounds at random. In addition, federation itself paid off only
+rule did no better than joining rounds at random, and even joining one round in four did not raise
+regret. In addition, federation itself paid off only
 for fleets with partners from the same source, also when fleets held less data.
 
 \subsection{Implications for multi-agent IIoT systems}
@@ -836,7 +853,7 @@ orchestrator that groups fleets by their updates recovers most of the benefit. T
 federation is worthwhile mainly for a fleet that has partners from the same source; a fleet
 without such partners should at least be protected from a shared model, and may do as well
 alone. Fourth, participation agents should be justified by their communication savings,
-compared with random client selection, and evaluated with a study powered for
+compared with random client selection at the same number of uploads, and evaluated with a study powered for
 non-inferiority, which ours was not. More generally,
 evaluating such systems on the fleet cost of their decisions, on fleets held out from design,
 revealed effects that prediction error alone would have hidden, such as the vanishing benefit

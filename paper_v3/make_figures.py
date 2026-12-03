@@ -127,6 +127,27 @@ ax.set_ylim(0.5, 1.0)
 fig.savefig(os.path.join(OUT, "fig5_lead_time.pdf"))
 plt.close(fig)
 
+# Fig. 6 — participation trade-off (exploratory, review): uploads vs regret
+R9 = os.path.join(ROOT, "results_battery", "study_v3", "exploratory_review", "R9_participation_tradeoff.csv")
+if os.path.exists(R9):
+    R = pd.read_csv(R9)
+    rnd = R[R.join_p.notna()].sort_values("mb")
+    op = R[R.join_p.isna()].iloc[0]
+    fig, ax = plt.subplots(figsize=(W, 2.3))
+    ax.errorbar(rnd.mb, rnd.regret, yerr=rnd.ci_half, color=BLUE, lw=2, marker="o", ms=4, capsize=2,
+                elinewidth=0.8, ecolor=INK2, label="Random participation")
+    for _, r in rnd.iterrows():
+        lab = "always" if r.join_p == 1 else f"$p$ = {r.join_p:g}"
+        ax.annotate(lab, (r.mb, r.regret), textcoords="offset points", xytext=(5, -13), fontsize=6.5, color=INK)
+    ax.errorbar([op.mb], [op.regret], yerr=[op.ci_half], color=ORANGE, marker="D", ms=5, capsize=2,
+                elinewidth=0.8, ecolor=INK2, ls="none", label="Operator agent")
+    ax.set_xlabel("Uploads per run (MB)")
+    ax.set_ylabel("Mean regret per cell")
+    style(ax)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7)
+    fig.savefig(os.path.join(OUT, "fig6_participation.pdf"))
+    plt.close(fig)
+
 for old in ("fig2_decision_vs_method.pdf", "fig3_regret_by_source.pdf"):
     p = os.path.join(OUT, old)
     if os.path.exists(p):
